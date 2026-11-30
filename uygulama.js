@@ -16,7 +16,13 @@ function anaSayfa(sinif, ders) {
   // yalnız sınavı olan sınıf/ders seçenekleri gösterilir
   const dersler = n => Object.keys(DERSLER).filter(k => SINAVLAR.some(s => s.sinif === n && s.ders === k));
   if (sinif && !dersler(sinif).includes(ders)) ders = dersler(sinif)[0];
-  const sinifHaplari = SINIFLAR.map(n => hap(`${n}. Sınıf`, `#/${n}/${dersler(n).includes(ders) ? ders : dersler(n)[0]}`, sinif === n)).join('');
+  // sınıf seçimi: büyük, tıklanır kartlar (erayhocam.com ortak görünümü)
+  const RENK = { 5: '#d39a55', 6: '#3d8aa6', 7: '#5a63b0', 8: '#1c3563' };
+  const sinifKartlari = SINIFLAR.map(n => {
+    const sayi = SINAVLAR.filter(s => s.sinif === n).length;
+    return `<button class="sinif-kart" style="--renk:${RENK[n] || '#3d8aa6'}" aria-pressed="${sinif === n}" onclick="location.hash='#/${n}/${dersler(n).includes(ders) ? ders : dersler(n)[0]}'">` +
+      `<b>${n}</b><span>${n}. Sınıf</span><small>${sinif === n ? 'Seçili ✓' : sayi + ' deneme →'}</small></button>`;
+  }).join('');
   const dersBolumu = sinif && dersler(sinif).length > 1
     ? `<h2>Ders</h2><div class="grup">${dersler(sinif).map(k => hap(DERSLER[k], `#/${sinif}/${k}`, ders === k)).join('')}</div>` : '';
 
@@ -27,8 +33,7 @@ function anaSayfa(sinif, ders) {
   }
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik">Sınıfını seç; yazılı sınav formatındaki hazırlık sorularını çöz, ardından cevap anahtarından kendini kontrol et.</p>
-    <a class="odev-kart" href="odev/"><span class="odev-ikon">📸</span><span><b>Ödev ve Soru Gönder</b><small>Ödevini ya da zorlandığın soruyu fotoğrafla gönder; öğretmenin incelesin. (Öğrenci No + veli PIN'i ile giriş)</small></span><span class="odev-ok">›</span></a>
-    <section class="secim"><h2>Sınıf</h2><div class="grup">${sinifHaplari}</div>${dersBolumu}</section>${sonuc}`;
+    <section class="secim"><h2>Sınıfını seç</h2><div class="sinif-izgara">${sinifKartlari}</div>${dersBolumu}</section>${sonuc}`;
 }
 
 function kartHtml(s) {

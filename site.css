@@ -205,3 +205,24 @@ h1 { font-weight: 800; letter-spacing: -.02em; color: var(--eh-lacivert); }
 .secim, .kazanim-kutu, .sinav-kart { box-shadow: var(--golge); }
 .sinav-kart:hover { box-shadow: 0 2px 4px rgba(20, 38, 74, .07), 0 14px 32px rgba(20, 38, 74, .12), 0 34px 64px -20px rgba(20, 38, 74, .28); }
 @media (max-width: 640px) { .eh-ust:has(.geri-dugme:not([hidden])) .eh-marka span { display: none; } }
+
+/* ---------- sınıf seçimi: tıklanır kartlar ---------- */
+.sinif-izgara { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sinif-kart { appearance: none; -webkit-appearance: none; font: inherit; cursor: pointer; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px 14px; border-radius: 20px;
+  background: rgba(255, 255, 255, .78); border: 1px solid rgba(255, 255, 255, .9); color: var(--eh-lacivert);
+  box-shadow: 0 1px 2px rgba(20, 38, 74, .06), 0 8px 22px rgba(20, 38, 74, .10); transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.sinif-kart::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--renk); }
+.sinif-kart b { font-size: 44px; font-weight: 800; line-height: 1; color: var(--renk); letter-spacing: -.03em; }
+.sinif-kart span { font-weight: 800; font-size: 16px; }
+.sinif-kart small { font-size: 12.5px; font-weight: 800; color: var(--eh-petrol-koyu); }
+.sinif-kart:hover, .sinif-kart:focus-visible { transform: translateY(-3px); background: #fff; outline: none;
+  box-shadow: 0 2px 4px rgba(20, 38, 74, .07), 0 14px 32px rgba(20, 38, 74, .16); }
+.sinif-kart:focus-visible { box-shadow: 0 14px 32px rgba(20, 38, 74, .16), 0 0 0 3px rgba(61, 138, 166, .45); }
+.sinif-kart[aria-pressed="true"] { background: var(--eh-lacivert); color: #fff; }
+.sinif-kart[aria-pressed="true"] b, .sinif-kart[aria-pressed="true"] small { color: #fff; }
+/* ders seçimi düğmeleri de belirgin */
+.secim .hap { background: #fff; border: 1.5px solid rgba(61, 138, 166, .45); color: var(--eh-lacivert); padding: .55rem 1.1rem; box-shadow: 0 2px 6px rgba(20, 38, 74, .08); }
+.secim .hap:hover { border-color: var(--eh-petrol); }
+.secim .hap[aria-pressed="true"] { background: var(--eh-lacivert); color: #fff; border-color: var(--eh-lacivert); }
+@media (max-width: 600px) { .sinif-izgara { grid-template-columns: 1fr 1fr; } .sinif-kart b { font-size: 38px; } }
