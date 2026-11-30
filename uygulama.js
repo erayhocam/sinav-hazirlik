@@ -169,14 +169,8 @@ function yonlendir() {
   sayac();
 }
 
-// GoatCounter: sayfa adresi #/... olduğundan her sayfa geçişi elle sayılır (betik gecikmeli yüklenebilir)
-function sayac(deneme) {
-  try {
-    const yol = '/' + (location.hash.replace(/^#\/?/, '') || '');
-    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: yol, title: document.title });
-    else if ((deneme || 0) < 20) setTimeout(() => sayac((deneme || 0) + 1), 500);
-  } catch (e) { /* sayaç hatası siteyi etkilemesin */ }
-}
+// Ziyaret sayacı artık erayhocam.com ortak sayacı (/ortak/sayac.js, sayfa geçişlerini kendisi sayar)
+function sayac() {}
 // renk teması (varsayılan Frost); seçim bu cihazda hatırlanır
 function tonAyarla(ton) {
   if (ton === 'frost') document.documentElement.removeAttribute('data-ton'); else document.documentElement.setAttribute('data-ton', ton);
