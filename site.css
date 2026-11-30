@@ -1,32 +1,14 @@
-/* Sınava Hazırlık Soruları — E-Ray Sınav Sistemleri "Apple glossy" (cam) görünümü; renkler Sınav Sistemi aurora tonuyla aynı */
-:root, :root[data-ton="frost"] {
-  --g1: #7dd3fc; --g2: #c4b5fd; --g3: #5eead4; --gbase: #8796ab;
-  --zemin-yazi: #1e293b; --zemin-yazi2: rgba(30, 41, 59, .74); --dugme-yazi: #1e293b; --kenar-yazi: #1e293b;
-  --pan: rgba(255, 255, 255, .28); --pan2: rgba(255, 255, 255, .48); --pan3: rgba(255, 255, 255, .62); --brd: rgba(255, 255, 255, .72);
-  --golge-renk: rgba(40, 60, 90, .2); --ust: rgba(255, 255, 255, .34);
-  --kart: #fff; --yazi: #1f2340; --yazi2: #5b6085; --cizgi: #dfe2f0;
-  --ana: #5b46d9; --ana2: #7c6af0; --ana-acik: #ecebff; --yesil: #12805c; --yesil-acik: #e3f6ee; --kirmizi: #c4161c;
-  --golge: 0 14px 40px rgba(20, 10, 60, .22);
+/* Sınava Hazırlık Soruları — erayhocam.com ortak teması (cam görünüm); renkler /ortak/tema.css paletiyle aynı */
+:root {
+  --g1: rgba(61, 138, 166, .30); --g2: rgba(211, 154, 85, .26); --g3: rgba(90, 99, 176, .18); --gbase: #f4f7fa;
+  --zemin-yazi: #1c3563; --zemin-yazi2: rgba(43, 54, 72, .74); --dugme-yazi: #1c3563; --kenar-yazi: #1c3563;
+  --pan: rgba(255, 255, 255, .62); --pan2: rgba(255, 255, 255, .78); --pan3: rgba(255, 255, 255, .92); --brd: rgba(255, 255, 255, .85);
+  --golge-renk: rgba(20, 38, 74, .12); --ust: rgba(255, 255, 255, .62);
+  --kart: #fff; --yazi: #2b3648; --yazi2: #5f6b7d; --cizgi: #e1e7ef;
+  --ana: #2b6f88; --ana2: #3d8aa6; --ana-acik: #e3f1f5; --yesil: #12805c; --yesil-acik: #e3f6ee; --kirmizi: #c4161c;
+  --golge: 0 1px 2px rgba(20, 38, 74, .06), 0 8px 22px rgba(20, 38, 74, .08), 0 24px 48px -18px rgba(20, 38, 74, .18);
 }
 
-:root[data-ton="aurora"] {
-  --g1: #a855f7; --g2: #22c55e; --g3: #14b8a6; --gbase: #3b1f6b;
-  --zemin-yazi: #fff; --zemin-yazi2: rgba(255, 255, 255, .82); --dugme-yazi: #3b1f6b;
-  --pan: rgba(255, 255, 255, .15); --pan2: rgba(255, 255, 255, .26); --pan3: rgba(255, 255, 255, .38); --brd: rgba(255, 255, 255, .32);
-  --golge-renk: rgba(20, 10, 60, .25); --ust: rgba(255, 255, 255, .16);
-}
-:root[data-ton="ocean"] {
-  --g1: #3b82f6; --g2: #06b6d4; --g3: #2dd4bf; --gbase: #0c2d5a;
-  --zemin-yazi: #fff; --zemin-yazi2: rgba(255, 255, 255, .82); --dugme-yazi: #0c2d5a;
-  --pan: rgba(255, 255, 255, .15); --pan2: rgba(255, 255, 255, .26); --pan3: rgba(255, 255, 255, .38); --brd: rgba(255, 255, 255, .3);
-  --golge-renk: rgba(5, 20, 50, .28); --ust: rgba(255, 255, 255, .16);
-}
-:root[data-ton="sunset"] {
-  --g1: #fb923c; --g2: #ec4899; --g3: #f59e0b; --gbase: #5b1a3e;
-  --zemin-yazi: #fff; --zemin-yazi2: rgba(255, 255, 255, .84); --dugme-yazi: #5b1a3e;
-  --pan: rgba(255, 255, 255, .15); --pan2: rgba(255, 255, 255, .26); --pan3: rgba(255, 255, 255, .38); --brd: rgba(255, 255, 255, .3);
-  --golge-renk: rgba(60, 10, 40, .26); --ust: rgba(255, 255, 255, .16);
-}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: var(--gbase); color: var(--zemin-yazi); font-family: 'Nunito', 'Segoe UI', sans-serif; font-weight: 600; line-height: 1.5; }
@@ -212,3 +194,14 @@ h1 { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: clamp(1.6rem, 4.4v
 .odev-kart b { display: block; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 1.2rem; color: var(--ana); line-height: 1.2; }
 .odev-kart small { display: block; color: var(--yazi2); font-size: .88rem; font-weight: 700; }
 .odev-kart .odev-ok { margin-left: auto; font-size: 2rem; font-weight: 900; color: var(--ana); flex: none; }
+
+/* ---------- erayhocam.com ortak görünüm ---------- */
+body, h1, .onemli-baslik, .sinav-kart .k-baslik, .anahtar, .geri-dugme, .hap, .dugme {
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif; }
+h1 { font-weight: 800; letter-spacing: -.02em; color: var(--eh-lacivert); }
+.eh-sol { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.geri-dugme { font-size: .9rem; padding: .45rem .9rem; background: var(--eh-lacivert); color: #fff; }
+.geri-dugme:hover { background: var(--eh-lacivert-koyu); }
+.secim, .kazanim-kutu, .sinav-kart { box-shadow: var(--golge); }
+.sinav-kart:hover { box-shadow: 0 2px 4px rgba(20, 38, 74, .07), 0 14px 32px rgba(20, 38, 74, .12), 0 34px 64px -20px rgba(20, 38, 74, .28); }
+@media (max-width: 640px) { .eh-ust:has(.geri-dugme:not([hidden])) .eh-marka span { display: none; } }
