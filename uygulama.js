@@ -161,6 +161,7 @@ function geriAyarla(hedef) {   // sol üstteki GERİ düğmesi: sınav → sın�
 function yonlendir() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   const sinav = p[0] === 'sinav' ? sinavBul(p[1]) : null;
+  document.body.classList.toggle('sinav-ici', !!sinav);   // deneme açıkken büyük "ÖNEMLİ BİLGİ" kutusu gizlenir (soruyu aşağı itmesin); liste sayfalarında görünür
   geriAyarla(sinav ? `#/${sinav.sinif}/${sinav.ders}` : SINIFLAR.includes(+p[0]) ? '#/' : '');
   if (p[0] === 'sinav' && sinavBul(p[1])) sinavSayfasi(sinavBul(p[1]));
   else if (SINIFLAR.includes(+p[0])) anaSayfa(+p[0], p[1] || 'ingilizce');

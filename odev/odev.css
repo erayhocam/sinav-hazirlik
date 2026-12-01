@@ -133,3 +133,10 @@ h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
 .yukleme-cubuk i { display: block; height: 100%; background: linear-gradient(90deg, var(--ana2), var(--ana)); width: 0; transition: width .2s; }
 .kullanici { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
 .kullanici b { font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; line-height: 1.15; }
+
+/* giriş: başlık kartla aynı hizada ortalı; PIN göster düğmesi (veli portalındaki gibi) */
+.giris-ust { max-width: 420px; margin: 0 auto; text-align: center; }
+.pin-sar { position: relative; display: block; }
+.pin-sar input { padding-right: 3.2rem; }
+.pin-goz { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border: 0; border-radius: 12px; background: transparent; font-size: 1.15rem; cursor: pointer; color: var(--yazi2, #667); }
+.pin-goz:hover, .pin-goz:focus-visible { background: rgba(0, 0, 0, .06); outline: none; }

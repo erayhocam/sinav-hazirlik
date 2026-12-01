@@ -60,12 +60,18 @@
   // ---------- giriş ----------
   function girisSayfasi() {
     document.title = 'Ödev ve Soru Gönder — Giriş';
-    kok.innerHTML = '<h1>Ödev ve Soru Gönder</h1><p class="alt-baslik">İngilizce ödevini ya da zorlandığın soruyu fotoğrafla gönder; öğretmenin inceleyip sana geri bildirim yazsın.</p>' +
+    kok.innerHTML = '<div class="giris-ust"><h1>Ödev ve Soru Gönder</h1><p class="alt-baslik">İngilizce ödevini ya da zorlandığın soruyu fotoğrafla gönder; öğretmenin inceleyip sana geri bildirim yazsın.</p></div>' +
       '<form class="beyaz giris" id="giris" autocomplete="on"><h2>Giriş</h2>' +
-      '<label class="alan"><span>Öğrenci numaran</span><input id="g-no" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="username" required></label>' +
-      '<label class="alan"><span>PIN kodu (veli PIN\'i)</span><input id="g-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" required></label>' +
+      '<label class="alan"><span>Öğrenci numaran</span><input id="g-no" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="username" placeholder="Örn. 128" required></label>' +
+      '<label class="alan"><span>PIN kodu (veli PIN\'i)</span><span class="pin-sar"><input id="g-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="6 haneli kod" required>' +
+      '<button type="button" class="pin-goz" id="g-goz" aria-label="PIN kodunu göster" aria-pressed="false">👁</button></span></label>' +
       '<div id="g-hata"></div><button class="dugme ana tam" id="g-dugme">Giriş yap</button>' +
       '<p class="soluk kucuk">PIN kodu, Veli Portalı\'na girerken kullanılan koddur. Bilmiyorsan İngilizce öğretmenine sor.</p></form>';
+    $('#g-goz').addEventListener('click', function () {   // veli portalındaki gibi: PIN'i göster / gizle
+      var p = $('#g-pin'), acik = p.type === 'password';
+      p.type = acik ? 'text' : 'password'; this.setAttribute('aria-pressed', acik ? 'true' : 'false');
+      this.setAttribute('aria-label', acik ? 'PIN kodunu gizle' : 'PIN kodunu göster'); this.textContent = acik ? '🙈' : '👁';
+    });
     $('#giris').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var no = $('#g-no').value.trim(), pin = $('#g-pin').value.trim(), b = $('#g-dugme');
