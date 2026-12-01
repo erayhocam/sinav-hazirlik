@@ -5,6 +5,10 @@ const kok = document.getElementById('uygulama');
 const harf = i => String.fromCharCode(97 + i);
 const dersAdi = s => `${s.sinif}. Sınıf ${DERSLER[s.ders]}`;
 const sinavBul = kod => SINAVLAR.find(s => s.kod === kod);
+// 🔗 her denemenin kendi adresi var: /sinav/<kod>/ (Google ayrı sayfa olarak bulsun; _araclar/sinav_sayfalari.js sayfaları üretir).
+// Eski adresler (#/sinav/<kod>) yeni adrese yönlenir. Sayfa başlığı insanların aradığı ifadeyle: "6. Sınıf İngilizce 1. Dönem 1. Yazılı Soruları — Deneme 1"
+const yoldakiSinav = () => { const m = /\/sinav\/([a-z0-9-]+)\/?$/i.exec(location.pathname); return m && sinavBul(m[1]) ? m[1] : null; };
+const sinavBaslik = s => `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;
 
 function kaydir() { window.scrollTo({ top: 0 }); }
 
@@ -39,7 +43,7 @@ function anaSayfa(sinif, ders) {
 function kartHtml(s) {
   const adet = s.sorular.length;
   const kaz = s.kazanimlar.map(k => `<span class="etiket">${esc(k.kod.replace(/^ENG\./, ''))}${k.adet > 1 ? ' ×' + k.adet : ''}</span>`).join('');
-  return `<a class="sinav-kart" href="#/sinav/${s.kod}">
+  return `<a class="sinav-kart" href="/sinav/${s.kod}/">
     <div class="k-baslik">Deneme ${s.deneme}</div>
     <div class="k-alt"><b>${esc(dersAdi(s))}</b><br>${esc(s.donem)} · Senaryo ${s.senaryo}</div>
     <div class="k-alt">${adet} soru · 100 puan</div>
@@ -70,7 +74,7 @@ function cevapliHtml(no, q, puan) {
 }
 
 function sinavSayfasi(s) {
-  document.title = `Sınava Hazırlık Soruları — ${dersAdi(s)} · Deneme ${s.deneme}`;
+  document.title = sinavBaslik(s) + ' | Eray Hocam';
   s.sorular.forEach(q => { q._dizin = 'img'; });
   const puanlar = Kagit.puanDagit(s.sorular);
   const sorular = s.sorular.map((q, i) => `<section class="soru-kart" id="s${i + 1}">
@@ -155,15 +159,18 @@ async function yazdir(s, anahtar, sayfa) {   // sayfa: verilirse o sayfa sayıs�
 function geriAyarla(hedef) {   // sol üstteki GERİ düğmesi: sınav → sınıf listesi → ana sayfa
   const d = document.getElementById('geri-dugme');
   d.hidden = !hedef;
-  d.onclick = () => { location.hash = hedef; };
+  d.onclick = () => { if (yoldakiSinav()) location.href = '/sinav/' + hedef; else location.hash = hedef; };
 }
 
 function yonlendir() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
-  const sinav = p[0] === 'sinav' ? sinavBul(p[1]) : null;
+  const yoldaki = yoldakiSinav();
+  if (p[0] === 'sinav' && sinavBul(p[1])) { location.replace('/sinav/' + p[1] + '/'); return; }   // eski adres → yeni adres
+  if (yoldaki && p[0]) { location.href = '/sinav/' + location.hash; return; }                      // sınav sayfasında liste adresi istendi
+  const sinav = yoldaki ? sinavBul(yoldaki) : null;
   document.body.classList.toggle('sinav-ici', !!sinav);   // deneme açıkken büyük "ÖNEMLİ BİLGİ" kutusu gizlenir (soruyu aşağı itmesin); liste sayfalarında görünür
   geriAyarla(sinav ? `#/${sinav.sinif}/${sinav.ders}` : SINIFLAR.includes(+p[0]) ? '#/' : '');
-  if (p[0] === 'sinav' && sinavBul(p[1])) sinavSayfasi(sinavBul(p[1]));
+  if (sinav) sinavSayfasi(sinav);
   else if (SINIFLAR.includes(+p[0])) anaSayfa(+p[0], p[1] || 'ingilizce');
   else anaSayfa(null, null);
   kaydir();
