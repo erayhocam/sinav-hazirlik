@@ -6,7 +6,7 @@
    Eski Safari için ?. ve ?? kullanılmaz. */
 (function () {
   'use strict';
-  var KUTU = 'https://telefon-kutusu.cudduh.workers.dev';
+  var KUTU = 'https://odev.erayhocam.com';   // ödev kutusu: Türkiye'deki sunucu (01.12.2026'ya kadar telefon-kutusu.cudduh.workers.dev)
   try {   // yerel deneme: ?kutu=http://127.0.0.1:8799 (yalnız bu bilgisayar)
     var k = new URLSearchParams(location.search).get('kutu');
     if (k && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(k)) KUTU = k;
