@@ -148,7 +148,7 @@ async function yazdir(s, anahtar, sayfa) {   // sayfa: verilirse o sayfa sayıs�
   const puanlar = Kagit.puanDagit(s.sorular);
   const bloklar = anahtar ? anahtarBaskiBloklari(s, puanlar)
     : [baslikHtml(s), ...s.sorular.map((q, i) => Kagit.soruHtml(i + 1, q, puanlar[i], 'ogrenci'))];
-  await Kagit.diz(baski, bloklar, { sayfa: sayfa || 'oto', yay: false, altBilgi: `Sınava Hazırlık Soruları · ${dersAdi(s)} · Deneme ${s.deneme}` });
+  await Kagit.diz(baski, bloklar, { sayfa: sayfa || 'oto', yay: false, altBilgi: `Sınava Hazırlık Soruları · ${dersAdi(s)} · Deneme ${s.deneme} · erayhocam.com` });
   document.body.classList.add('yazdiriyor');
   const bitir = () => { document.body.classList.remove('yazdiriyor'); baski.hidden = true; baski.innerHTML = ''; };
   window.addEventListener('afterprint', bitir, { once: true });
