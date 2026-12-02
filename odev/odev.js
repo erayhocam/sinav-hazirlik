@@ -25,6 +25,32 @@
   function $(s, k) { return (k || document).querySelector(s); }
   function oturum() { try { return JSON.parse(localStorage.getItem('odev-oturum') || 'null'); } catch (e) { return null; } }
   function oturumYaz(o) { try { if (o) localStorage.setItem('odev-oturum', JSON.stringify(o)); else localStorage.removeItem('odev-oturum'); } catch (e) {} }
+  // erayhocam.com ortak girişi (/ortak/oturum.js, 'eh-cl-oturum'): ana sayfadan giren öğrenci burada PIN yazmaz;
+  // kutu oturum anahtarını veli veritabanında doğrular ve kendi oturumunu verir. Ortak oturum kapanır ya da
+  // başka öğrenciye geçerse ondan açılmış ödev oturumu da bırakılır (03.12.2026).
+  var ehDenendi = false;
+  function ehAnahtar() {
+    try { var o = JSON.parse(localStorage.getItem('eh-cl-oturum') || 'null'); return o && o.tur === 'ogrenci' && /^[0-9a-f]{48}$/.test(o.token || '') ? o.token : ''; }
+    catch (e) { return ''; }
+  }
+  function ortakUyum() {
+    var o = oturum(), eh = ehAnahtar();
+    if (o && o.eh && o.eh !== eh) {   // ortak girişten açılmıştı; o oturum bitti ya da değişti
+      var h = { 'X-Odev': o.token, 'Content-Type': 'application/json' };
+      fetch(KUTU + '/api/odev/cikis', { method: 'POST', headers: h, body: '{}' }).catch(function () {});
+      oturumYaz(null); veri = null;
+    } else if (o && !o.eh && eh) {     // elle girilmiş eski oturum duruyor ama ortak girişle başka biri olabilir: ortaktan yeniden aç
+      oturumYaz(null); veri = null;
+    }
+  }
+  function ehGiris() {
+    ehDenendi = true;
+    kok.innerHTML = '<p class="yukleniyor">Giriş yapılıyor…</p>';
+    var eh = ehAnahtar();
+    api('/api/odev/giris', { eh: eh }).then(function (j) {
+      oturumYaz({ token: j.token, ad: j.ad, sube: j.sube, eh: eh }); yonlendir();
+    }).catch(function () { yonlendir(); });   // olmazsa her zamanki giriş formu
+  }
   function tarih(ms) {
     if (!ms) return '';
     var d = new Date(ms), bugun = new Date(), dun = new Date(Date.now() - 864e5);
@@ -78,7 +104,7 @@
       if (!no || !pin) return;
       b.disabled = true; b.textContent = 'Giriş yapılıyor…'; $('#g-hata').innerHTML = '';
       api('/api/odev/giris', { no: no, pin: pin }).then(function (j) {
-        oturumYaz({ token: j.token, ad: j.ad, sube: j.sube }); location.hash = '#/'; yonlendir();
+        oturumYaz({ token: j.token, ad: j.ad, sube: j.sube, eh: ehAnahtar() || undefined }); location.hash = '#/'; yonlendir();
       }).catch(function (e) {
         $('#g-hata').innerHTML = '<div class="hata">' + esc(e.message) + '</div>'; b.disabled = false; b.textContent = 'Giriş yap';
       });
@@ -111,6 +137,7 @@
       '<button class="secenek" onclick="location.hash=\'#/gonder/soru\'"><span class="ikon">❓</span><b>Zorlandığım soru</b><small>Anlamadığın bir İngilizce soruyu gönder; önce ipucu gelsin.</small></button>' +
       '</div><h2>Gönderimlerim</h2>' +
       (G.length ? '<div class="liste">' + G.map(gonderimOge).join('') + '</div>' : '<div class="bos-liste">Henüz bir şey göndermedin.</div>');
+    if (o.eh) $('#cikis').style.display = 'none';   // ortak girişte çıkış sağ üstteki ad menüsünde
     $('#cikis').onclick = function () {
       if (!confirm('Çıkış yapılsın mı?')) return;
       api('/api/odev/cikis', {}).catch(function () {}).then(function () { oturumYaz(null); veri = null; location.hash = '#/'; yonlendir(); });
@@ -338,6 +365,8 @@
   // ---------- yönlendirme ----------
   function yonlendir() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
+    ortakUyum();
+    if (!oturum() && ehAnahtar() && !ehDenendi) { geriAyarla(''); ehGiris(); return; }
     if (!oturum()) { geriAyarla(''); girisSayfasi(); return; }
     var goster = function () {
       if (p[0] === 'odevler') { geriAyarla('#/'); odevlerSayfasi(); }

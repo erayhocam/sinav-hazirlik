@@ -12,6 +12,19 @@ const sinavBaslik = s => `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Y
 
 function kaydir() { window.scrollTo({ top: 0 }); }
 
+// 🔑 erayhocam.com ortak girişi ('eh-cl-oturum', /ortak/oturum.js): giriş yapmış öğrenci yalnız kendi sınıfının listesini görür,
+// sınıf seçimi gösterilmez (kullanıcı kararı 03.12.2026). Deneme sayfalarının kendi adresleri herkese açık kalır (Google).
+function benimSinif() {
+  try {
+    const o = JSON.parse(localStorage.getItem('eh-cl-oturum') || 'null');
+    const n = o && o.tur === 'ogrenci' && o.token ? parseInt(o.sinif, 10) : 0;
+    return SINIFLAR.includes(n) ? n : 0;
+  } catch (e) { return 0; }
+}
+if (benimSinif() && !window.EHOturum) {   // ad düğmesi + görünüm şeridi (22 sayfayı yeniden üretmemek için buradan yüklenir)
+  const sc = document.createElement('script'); sc.src = '/ortak/oturum.js?v=3'; document.head.appendChild(sc);
+}
+
 // ---------------- ana sayfa ----------------
 function anaSayfa(sinif, ders) {
   document.title = 'Sınava Hazırlık Soruları — İngilizce';
@@ -34,6 +47,13 @@ function anaSayfa(sinif, ders) {
   if (sinif) {
     const liste = SINAVLAR.filter(s => s.sinif === sinif && s.ders === ders).sort((a, b) => a.deneme - b.deneme);
     sonuc = `<div class="kartlar-liste">${liste.map(kartHtml).join('')}</div>`;
+  }
+  if (sinif && sinif === benimSinif()) {   // girişli öğrenci: sınıf kartları yok, doğrudan kendi listesi
+    document.title = `${sinif}. Sınıf Sınava Hazırlık Soruları — İngilizce`;
+    kok.innerHTML = `<h1>${sinif}. Sınıf Sınava Hazırlık Soruları</h1>
+    <p class="alt-baslik">Yazılı sınav formatındaki hazırlık sorularını çöz, ardından cevap anahtarından kendini kontrol et.</p>
+    ${dersBolumu ? `<section class="secim">${dersBolumu}</section>` : ''}${sonuc}`;
+    return;
   }
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik">Sınıfını seç; yazılı sınav formatındaki hazırlık sorularını çöz, ardından cevap anahtarından kendini kontrol et.</p>
@@ -169,8 +189,10 @@ function yonlendir() {
   if (yoldaki && p[0]) { location.href = '/sinav/' + location.hash; return; }                      // sınav sayfasında liste adresi istendi
   const sinav = yoldaki ? sinavBul(yoldaki) : null;
   document.body.classList.toggle('sinav-ici', !!sinav);   // deneme açıkken büyük "ÖNEMLİ BİLGİ" kutusu gizlenir (soruyu aşağı itmesin); liste sayfalarında görünür
-  geriAyarla(sinav ? `#/${sinav.sinif}/${sinav.ders}` : SINIFLAR.includes(+p[0]) ? '#/' : '');
+  const ben = benimSinif();
+  geriAyarla(sinav ? `#/${sinav.sinif}/${sinav.ders}` : !ben && SINIFLAR.includes(+p[0]) ? '#/' : '');
   if (sinav) sinavSayfasi(sinav);
+  else if (ben) anaSayfa(ben, +p[0] === ben && p[1] ? p[1] : 'ingilizce');   // başka sınıf / sınıf seçimi istense de kendi sınıfı
   else if (SINIFLAR.includes(+p[0])) anaSayfa(+p[0], p[1] || 'ingilizce');
   else anaSayfa(null, null);
   kaydir();
