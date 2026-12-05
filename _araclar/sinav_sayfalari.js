@@ -39,9 +39,17 @@ const sunucu = http.createServer((q, r) => {
 });
 
 function aciklama(s) {
+  // Google başlığın altında ~155 karakter gösterir: cümleler sığdığı kadar eklenir, yarım cümle kalmaz.
+  // Kazanım kodları (E7.1.R1 …) burada yok; sayfanın kendisinde duruyorlar (05.12.2026).
   const temalar = [...new Set(s.sorular.map(q => q.tema_adi).filter(Boolean))];
-  const kodlar = s.kazanimlar.map(k => k.kod).join(', ');
-  return `${sinavBaslik(s)}: ${s.sorular.length} soru, 100 puan. ${temalar.join(', ')} ${temalar.length > 1 ? 'temaları' : 'teması'}; MEB kazanımları ${kodlar}. Ayrıntılı cevap anahtarı, yazdırılabilir / PDF.`.slice(0, 300);
+  const cumleler = [
+    `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' yazılı')} hazırlık soruları (Deneme ${s.deneme}): ${s.sorular.length} soru, 100 puan.`,
+    temalar.length ? `${temalar.length > 1 ? 'Temalar' : 'Tema'}: ${temalar.join(', ')}.` : '',
+    'Cevap anahtarı var; yazdırılabilir.',
+  ].filter(Boolean);
+  let ac = cumleler[0];
+  for (const c of cumleler.slice(1)) if ((ac + ' ' + c).length <= 155) ac += ' ' + c;
+  return ac;
 }
 
 function sayfa(sablon, s, main) {
