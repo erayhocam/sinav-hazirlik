@@ -366,6 +366,12 @@
   function yonlendir() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
     ortakUyum();
+    if (window.EHOturum && EHOturum.gozlemde && EHOturum.gozlemde()) {   // öğretmen simülasyonu: ödev kutusu bu oturumu kabul etmez
+      geriAyarla('');
+      kok.innerHTML = '<div class="bilgi" style="margin-top:12px">👁 <b>Simülasyon</b><br>Öğrenci bu sayfada ödevinin fotoğrafını çekip gönderir, gönderdiği ödevlerin sonuçlarını görür. ' +
+        'Simülasyonda ödev gönderilemez ve öğrencinin ödev listesi açılmaz; öğrencinin ödevleri için öğretmen ödev onayı sayfasına bakın.</div>';
+      return;
+    }
     if (!oturum() && ehAnahtar() && !ehDenendi) { geriAyarla(''); ehGiris(); return; }
     if (!oturum()) { geriAyarla(''); girisSayfasi(); return; }
     var goster = function () {
