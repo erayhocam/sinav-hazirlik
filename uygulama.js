@@ -101,7 +101,8 @@ function sinavSayfasi(s) {
       <div class="akis">${Kagit.soruHtml(i + 1, q, puanlar[i], 'ogrenci')}</div>
       <button class="cevap-dugme" data-i="${i}">✔ Cevabı göster</button>
       <div class="anahtar" hidden>${anahtarKutu(q)}</div></section>`).join('');
-  const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}</td><td class="n">${k.adet} soru</td></tr>`).join('');
+  const tr = typeof KAZANIM_TR === 'object' ? KAZANIM_TR : {};   // Türkçe karşılık: kazanim_tr.js
+  const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · Deneme ${s.deneme} · ${esc(s.donem)} · Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
     <div class="arac-cubugu">
