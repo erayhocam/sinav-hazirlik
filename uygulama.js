@@ -107,9 +107,11 @@ function sinavSayfasi(s) {
   document.title = sinavBaslik(s) + ' | Eray Hocam';
   s.sorular.forEach(q => { q._dizin = 'img'; });
   const puanlar = Kagit.puanDagit(s.sorular);
+  Cevapla.yukle(s.kod);   // ✍️ ekranda cevaplama (cevapla.js)
   const sorular = s.sorular.map((q, i) => `<section class="soru-kart" id="s${i + 1}">
       <div class="akis">${Kagit.soruHtml(i + 1, q, puanlar[i], 'ogrenci')}</div>
-      <button class="cevap-dugme" data-i="${i}">✔ Cevabı göster</button>
+      <div class="kart-dugmeler"><button class="kontrol-dugme" data-i="${i}">✍️ Kontrol et</button>
+        <button class="cevap-dugme" data-i="${i}">✔ Cevabı göster</button><span class="hz-soru-ozet" aria-live="polite"></span></div>
       <div class="anahtar" hidden>${anahtarKutu(q)}</div></section>`).join('');
   const tr = typeof KAZANIM_TR === 'object' ? KAZANIM_TR : {};   // Türkçe karşılık: kazanim_tr.js
   const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
@@ -123,22 +125,51 @@ function sinavSayfasi(s) {
     </div>
     <details class="kazanim-kutu"><summary>Bu sınavın kazanımları</summary>
       <table>${kaz}</table></details>
+    <p class="hz-bilgi">✍️ <b>Cevaplarını kutulara yaz</b>, sonra her sorunun altındaki <b>Kontrol et</b>’e bas. En altta toplam puanını görebilirsin. İstersen sınavı yazdırıp kâğıtta da çözebilirsin.</p>
     ${sorular}
-    <p class="baski-bilgi">Önce soruları kendin çöz, sonra “Cevabı göster” ile kontrol et.</p>`;
+    <section class="hz-sonuc-kutu">
+      <div class="hz-sonuc-dugmeler"><button class="dugme" id="b-sonuc">📊 Sonucumu gör</button>
+        <button class="dugme ikincil" id="b-bastan">↺ Baştan çöz</button></div>
+      <div id="hz-ozet" aria-live="polite" hidden></div>
+      <p class="hz-dipnot">Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.</p>
+    </section>`;
   document.getElementById('b-yazdir').onclick = () => yazdir(s, false);
   document.getElementById('b-yazdir2').onclick = () => yazdir(s, false, 2);
   document.getElementById('b-anahtar').onclick = () => yazdir(s, true);
+  // 📊 toplam: yalnız kontrol edilen sorular sayılır
+  const ozetKutu = document.getElementById('hz-ozet');
+  const ozetCiz = () => {
+    if (!Cevapla.sonucAcik()) { ozetKutu.hidden = true; return; }
+    const t = Cevapla.hesapla(s, puanlar);
+    ozetKutu.hidden = false;
+    ozetKutu.innerHTML = `<div class="hz-puan"><b>${t.puan}</b><span>/ 100 puan</span></div>
+      <div class="hz-sayilar"><span class="iyi">✅ ${t.dogru} doğru</span><span class="kotu">✗ ${t.yanlis} farklı / yanlış</span><span>⬜ ${t.bos} boş</span>${t.bekliyor ? `<span class="oz">✍️ ${t.bekliyor} kendin değerlendir</span>` : ''}</div>
+      ${t.bekliyor ? '<p class="hz-not">Yazma sorularında örnek cevabın altındaki “Doğru say / Yanlış” düğmeleriyle kendini değerlendir; puanın güncellenir.</p>' : ''}
+      <p class="hz-not">Bu puan yaklaşıktır: kısmi puan verilmez, anahtarda olmayan doğru bir cevap “farklı” görünebilir. Emin olamadığın cevabı öğretmenine sor.</p>`;
+  };
   const ayarla = (kart, ac) => {
     const i = +kart.querySelector('.cevap-dugme').dataset.i;
     kart.querySelector('.akis').innerHTML = ac ? cevapliHtml(i + 1, s.sorular[i], puanlar[i])
       : Kagit.soruHtml(i + 1, s.sorular[i], puanlar[i], 'ogrenci');
+    Cevapla.kur(kart, s.sorular[i], i, ozetCiz);   // yeniden çizilen akışa kutular ve yazılan cevaplar geri gelir
     kart.querySelector('.anahtar').hidden = !ac;
     kart.querySelector('.cevap-dugme').textContent = ac ? '✔ Cevabı gizle' : '✔ Cevabı göster';
     kart.classList.toggle('acik', ac);
   };
-  kok.querySelectorAll('.soru-kart').forEach(k => {
+  kok.querySelectorAll('.soru-kart').forEach((k, i) => {
+    Cevapla.kur(k, s.sorular[i], i, ozetCiz);
     k.querySelector('.cevap-dugme').onclick = () => ayarla(k, !k.classList.contains('acik'));
   });
+  document.getElementById('b-sonuc').onclick = () => {
+    kok.querySelectorAll('.soru-kart').forEach((k, i) => Cevapla.kontrol(k, s.sorular[i], i));
+    Cevapla.sonucAc(true); ozetCiz();
+    ozetKutu.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  document.getElementById('b-bastan').onclick = () => {
+    if (!confirm('Bu sınavdaki bütün cevapların silinsin mi?')) return;
+    Cevapla.sifirla(); sinavSayfasi(s); kaydir();
+  };
+  ozetCiz();
   const hepsi = document.getElementById('b-hepsi');
   hepsi.onclick = () => {
     const ac = hepsi.dataset.ac !== '1';
