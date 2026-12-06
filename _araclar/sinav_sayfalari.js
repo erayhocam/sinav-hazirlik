@@ -19,7 +19,9 @@ const DERSLER = { ingilizce: 'İngilizce', secmeli: 'Seçmeli İngilizce' };
 
 const SINAVLAR = new Function(fs.readFileSync(path.join(KOK, 'veri.js'), 'utf8') + '; return SINAVLAR;')();
 const dersAdi = s => `${s.sinif}. Sınıf ${DERSLER[s.ders]}`;
-const sinavBaslik = s => `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;   // uygulama.js ile aynı
+const sinavBaslik = s => s.yazili === 2   // uygulama.js ile aynı
+  ? `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları — Senaryo ${s.senaryo}`
+  : `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const TIP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
@@ -43,7 +45,9 @@ function aciklama(s) {
   // Kazanım kodları (E7.1.R1 …) burada yok; sayfanın kendisinde duruyorlar (05.12.2026).
   const temalar = [...new Set(s.sorular.map(q => q.tema_adi).filter(Boolean))];
   const cumleler = [
-    `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' yazılı')} hazırlık soruları (Deneme ${s.deneme}): ${s.sorular.length} soru, 100 puan.`,
+    s.yazili === 2
+      ? `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' yazılı')} Senaryo ${s.senaryo} hazırlık soruları: ${s.sorular.length} soru, 100 puan.`
+      : `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' yazılı')} hazırlık soruları (Deneme ${s.deneme}): ${s.sorular.length} soru, 100 puan.`,
     temalar.length ? `${temalar.length > 1 ? 'Temalar' : 'Tema'}: ${temalar.join(', ')}.` : '',
     'Cevap anahtarı var; yazdırılabilir.',
   ].filter(Boolean);

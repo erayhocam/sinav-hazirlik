@@ -232,3 +232,7 @@ h1 { font-weight: 800; letter-spacing: -.02em; color: var(--eh-lacivert); }
 .secim .hap:hover { border-color: var(--eh-petrol); }
 .secim .hap[aria-pressed="true"] { background: var(--eh-lacivert); color: #fff; border-color: var(--eh-lacivert); }
 @media (max-width: 600px) { .sinif-izgara { grid-template-columns: 1fr 1fr; } .sinif-kart b { font-size: 38px; } }
+
+/* 1. Dönem 2. Ortak Yazılı (06.12.2026): sınıf listesinde her yazılı kendi başlığı altında, en yenisi üstte */
+.yazili-baslik { font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; margin: 1.4rem 0 .5rem; color: var(--zemin-yazi); }
+.yazili-not { margin: 0 0 .8rem; padding: .65rem .9rem; border-radius: 12px; background: rgba(255,255,255,.75); border-left: 4px solid #3d8aa6; color: #1f2d3d; font-size: .95rem; line-height: 1.45; }

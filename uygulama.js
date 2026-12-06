@@ -8,7 +8,11 @@ const sinavBul = kod => SINAVLAR.find(s => s.kod === kod);
 // 🔗 her denemenin kendi adresi var: /sinav/<kod>/ (Google ayrı sayfa olarak bulsun; _araclar/sinav_sayfalari.js sayfaları üretir).
 // Eski adresler (#/sinav/<kod>) yeni adrese yönlenir. Sayfa başlığı insanların aradığı ifadeyle: "6. Sınıf İngilizce 1. Dönem 1. Yazılı Soruları — Deneme 1"
 const yoldakiSinav = () => { const m = /\/sinav\/([a-z0-9-]+)\/?$/i.exec(location.pathname); return m && sinavBul(m[1]) ? m[1] : null; };
-const sinavBaslik = s => `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;
+// 1. yazılıda aynı senaryonun 3 denemesi var; 2. yazılıda her senaryoya bir sınav (06.12.2026)
+const sinavAdi = s => s.yazili === 2 ? `Senaryo ${s.senaryo}` : `Deneme ${s.deneme}`;
+const sinavBaslik = s => s.yazili === 2
+  ? `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları — Senaryo ${s.senaryo}`
+  : `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;
 
 function kaydir() { window.scrollTo({ top: 0 }); }
 
@@ -38,15 +42,21 @@ function anaSayfa(sinif, ders) {
   const sinifKartlari = SINIFLAR.map(n => {
     const sayi = SINAVLAR.filter(s => s.sinif === n).length;
     return `<button class="sinif-kart" style="--renk:${RENK[n] || '#3d8aa6'}" aria-pressed="${sinif === n}" onclick="location.hash='#/${n}/${dersler(n).includes(ders) ? ders : dersler(n)[0]}'">` +
-      `<b>${n}</b><span>${n}. Sınıf</span><small>${sinif === n ? 'Seçili ✓' : sayi + ' deneme →'}</small></button>`;
+      `<b>${n}</b><span>${n}. Sınıf</span><small>${sinif === n ? 'Seçili ✓' : sayi + ' sınav →'}</small></button>`;
   }).join('');
   const dersBolumu = sinif && dersler(sinif).length > 1
     ? `<h2>Ders</h2><div class="grup">${dersler(sinif).map(k => hap(DERSLER[k], `#/${sinif}/${k}`, ders === k)).join('')}</div>` : '';
 
   let sonuc = '<div class="yakinda">Önce sınıfını seç; ardından sınavlara ulaşabilirsin.</div>';
   if (sinif) {
-    const liste = SINAVLAR.filter(s => s.sinif === sinif && s.ders === ders).sort((a, b) => a.deneme - b.deneme);
-    sonuc = `<div class="kartlar-liste">${liste.map(kartHtml).join('')}</div>`;
+    const liste = SINAVLAR.filter(s => s.sinif === sinif && s.ders === ders);
+    // en yeni yazılı üstte; her yazılı kendi başlığı altında
+    const yazililar = [...new Set(liste.map(s => s.yazili || 1))].sort((a, b) => b - a);
+    sonuc = yazililar.map(y => {
+      const grup = liste.filter(s => (s.yazili || 1) === y).sort((a, b) => a.senaryo - b.senaryo || a.deneme - b.deneme);
+      const not = y === 2 ? `<p class="yazili-not">Sınav tarihi henüz açıklanmadı. Her okul bu ${grup.length} senaryodan birini seçecek: şimdiden hepsine çalışabilirsin; okulunun senaryosu belli olunca yalnız onu çöz.</p>` : '';
+      return `<h2 class="yazili-baslik">${esc(grup[0].donem)}</h2>${not}<div class="kartlar-liste">${grup.map(kartHtml).join('')}</div>`;
+    }).join('');
   }
   if (sinif && sinif === benimSinif()) {   // girişli öğrenci: sınıf kartları yok, doğrudan kendi listesi
     document.title = `${sinif}. Sınıf Sınava Hazırlık Soruları — İngilizce`;
@@ -64,8 +74,8 @@ function kartHtml(s) {
   const adet = s.sorular.length;
   const kaz = s.kazanimlar.map(k => `<span class="etiket">${esc(k.kod.replace(/^ENG\./, ''))}${k.adet > 1 ? ' ×' + k.adet : ''}</span>`).join('');
   return `<a class="sinav-kart" href="/sinav/${s.kod}/">
-    <div class="k-baslik">Deneme ${s.deneme}</div>
-    <div class="k-alt"><b>${esc(dersAdi(s))}</b><br>${esc(s.donem)} · Senaryo ${s.senaryo}</div>
+    <div class="k-baslik">${sinavAdi(s)}</div>
+    <div class="k-alt"><b>${esc(dersAdi(s))}</b><br>${esc(s.donem)}${s.yazili === 2 ? '' : ` · Senaryo ${s.senaryo}`}</div>
     <div class="k-alt">${adet} soru · 100 puan</div>
     <div class="etiketler">${kaz}</div>
     <div class="k-git">Soruları aç →</div></a>`;
@@ -104,7 +114,7 @@ function sinavSayfasi(s) {
   const tr = typeof KAZANIM_TR === 'object' ? KAZANIM_TR : {};   // Türkçe karşılık: kazanim_tr.js
   const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
-    <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · Deneme ${s.deneme} · ${esc(s.donem)} · Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
+    <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · ${esc(s.donem)} · ${s.yazili === 2 ? '' : `Deneme ${s.deneme} · `}Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
     <div class="arac-cubugu">
       <button class="dugme" id="b-yazdir">🖨 Sınavı yazdır / PDF</button>
       <button class="dugme" id="b-yazdir2" title="Yazı boyutunu gerekirse küçülterek sınavı en fazla 2 sayfaya sığdırır">🖨 2 sayfaya sığdır</button>
@@ -141,7 +151,7 @@ function sinavSayfasi(s) {
 // ---------------- yazdırma (A4 sayfalar, Sınav Sistemi kâğıdıyla aynı çizici) ----------------
 function baslikHtml(s) {
   return `<div class="kb"><div class="kb-ust"><div class="kb-yazi">
-      <div class="kb-yil">${esc(s.donem.toLocaleUpperCase('tr-TR'))} · SENARYO ${s.senaryo} · DENEME ${s.deneme}</div>
+      <div class="kb-yil">${esc(s.donem.toLocaleUpperCase('tr-TR'))} · SENARYO ${s.senaryo}${s.yazili === 2 ? '' : ` · DENEME ${s.deneme}`}</div>
       <div class="kb-okul">SINAVA HAZIRLIK SORULARI</div>
       <div class="kb-sinav">${esc(dersAdi(s).toLocaleUpperCase('tr-TR'))}</div></div>
       <div class="kb-puan">PUAN</div></div>
@@ -149,7 +159,7 @@ function baslikHtml(s) {
 }
 
 function anahtarBaskiBloklari(s, puanlar) {
-  return [`<div class="ak-baslik">Sınava Hazırlık Soruları — ${esc(dersAdi(s))} · Deneme ${s.deneme} — Cevap Anahtarı</div>`,
+  return [`<div class="ak-baslik">Sınava Hazırlık Soruları — ${esc(dersAdi(s))} · ${esc(s.donem)} · ${sinavAdi(s)} — Cevap Anahtarı</div>`,
     ...s.sorular.map((q, i) => {
       const tablo = q.cevap_bicimi === 'tablo';
       const satir = q.alt_sorular.map((a, j) => {
@@ -169,7 +179,7 @@ async function yazdir(s, anahtar, sayfa) {   // sayfa: verilirse o sayfa sayıs�
   const puanlar = Kagit.puanDagit(s.sorular);
   const bloklar = anahtar ? anahtarBaskiBloklari(s, puanlar)
     : [baslikHtml(s), ...s.sorular.map((q, i) => Kagit.soruHtml(i + 1, q, puanlar[i], 'ogrenci'))];
-  await Kagit.diz(baski, bloklar, { sayfa: sayfa || 'oto', yay: false, altBilgi: `Sınava Hazırlık Soruları · ${dersAdi(s)} · Deneme ${s.deneme} · erayhocam.com` });
+  await Kagit.diz(baski, bloklar, { sayfa: sayfa || 'oto', yay: false, altBilgi: `Sınava Hazırlık Soruları · ${dersAdi(s)} · ${s.yazili === 2 ? '2. Yazılı · ' : ''}${sinavAdi(s)} · erayhocam.com` });
   document.body.classList.add('yazdiriyor');
   const bitir = () => { document.body.classList.remove('yazdiriyor'); baski.hidden = true; baski.innerHTML = ''; };
   window.addEventListener('afterprint', bitir, { once: true });
