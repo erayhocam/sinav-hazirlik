@@ -111,6 +111,7 @@ h1 { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: clamp(1.6rem, 4.4v
 .dugme:hover { transform: translateY(-1px); filter: brightness(1.03); }
 .dugme.ikincil { background: var(--pan2); color: var(--zemin-yazi); border: 1px solid var(--brd); box-shadow: none; }
 .dugme.ikincil:hover { background: var(--pan3); }
+.dugme.video-dugme { background: #d93025; color: #fff; text-decoration: none; display: inline-block; box-shadow: 0 6px 14px rgba(217, 48, 37, .28); }   /* 🎬 Videolu çözüm (YouTube) */
 
 .kazanim-kutu summary { position: relative; cursor: pointer; font-weight: 800; }
 .kazanim-kutu table { position: relative; width: 100%; border-collapse: collapse; margin-top: .6rem; font-size: .88rem; }

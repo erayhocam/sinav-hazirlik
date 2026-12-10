@@ -5,6 +5,9 @@ const kok = document.getElementById('uygulama');
 const harf = i => String.fromCharCode(97 + i);
 const dersAdi = s => `${s.sinif}. Sınıf ${DERSLER[s.ders]}`;
 const sinavBul = kod => SINAVLAR.find(s => s.kod === kod);
+// 🎬 Videolu çözüm: YouTube'daki soru soru çözüm videosu (Eray Hocam kanalı, "Yazılıya Hazırlık" listesi)
+const VIDEO_LISTE = 'PLCIv6-95Aopc';
+const VIDEOLU_COZUM = { '6-y2s1': 'e2gt-5TvOG8' };
 // 🔗 her denemenin kendi adresi var: /sinav/<kod>/ (Google ayrı sayfa olarak bulsun; _araclar/sinav_sayfalari.js sayfaları üretir).
 // Eski adresler (#/sinav/<kod>) yeni adrese yönlenir. Sayfa başlığı insanların aradığı ifadeyle: "6. Sınıf İngilizce 1. Dönem 1. Yazılı Soruları — Deneme 1"
 const yoldakiSinav = () => { const m = /\/sinav\/([a-z0-9-]+)\/?$/i.exec(location.pathname); return m && sinavBul(m[1]) ? m[1] : null; };
@@ -122,6 +125,7 @@ function sinavSayfasi(s) {
       <button class="dugme" id="b-yazdir2" title="Yazı boyutunu gerekirse küçülterek sınavı en fazla 2 sayfaya sığdırır">🖨 2 sayfaya sığdır</button>
       <button class="dugme ikincil" id="b-anahtar">📄 Cevap anahtarını yazdır</button>
       <button class="dugme ikincil" id="b-hepsi">Tüm cevapları göster</button>
+      ${VIDEOLU_COZUM[s.kod] ? `<a class="dugme video-dugme" href="https://www.youtube.com/watch?v=${VIDEOLU_COZUM[s.kod]}&amp;list=${VIDEO_LISTE}" target="_blank" rel="noopener" title="Bu sınavın soru soru çözüm videosu (YouTube). Önce kendin çöz, sonra izle.">🎬 Videolu çözüm</a>` : ''}
     </div>
     <details class="kazanim-kutu"><summary>Bu sınavın kazanımları</summary>
       <table>${kaz}</table></details>
