@@ -5,9 +5,42 @@ const kok = document.getElementById('uygulama');
 const harf = i => String.fromCharCode(97 + i);
 const dersAdi = s => `${s.sinif}. Sınıf ${DERSLER[s.ders]}`;
 const sinavBul = kod => SINAVLAR.find(s => s.kod === kod);
-// 🎬 Videolu çözüm: YouTube'daki soru soru çözüm videosu (Eray Hocam kanalı, "Yazılıya Hazırlık" listesi)
-const VIDEO_LISTE = 'PLCIv6-95Aopc';
-const VIDEOLU_COZUM = { '6-y2s1': 'e2gt-5TvOG8', '5-y2s1': 'Zklqt9uOgZM' };
+// 🎬 Videolu çözüm: soru soru çözüm videosu (Eray Hocam kanalı, "Yazılıya Hazırlık" listesi; sitede /videolar/yazili-hazirlik/)
+// yt: YouTube kimliği · dk: süre · yol: sitedeki izleme sayfası · s: 1-5. soruların videodaki başlangıcı (sn, bolumler.txt)
+// Yeni video: buraya ekle + "Ders Videolari\araclar\site_veri.py" yazili-hazirlik serisine ekle (11.12.2026)
+const VIDEOLU_COZUM = {
+  '5-y2s1': { yt: 'Zklqt9uOgZM', dk: 14, yol: '/videolar/yazili-hazirlik/5-sinif-senaryo-1/', s: [37, 259, 411, 539, 692] },
+  '6-y2s1': { yt: 'e2gt-5TvOG8', dk: 14, yol: '/videolar/yazili-hazirlik/6-sinif-senaryo-1/', s: [37, 237, 383, 572, 709] },
+};
+const videoKutu = v => `<div class="video-kutu"><span class="vk-ikon" aria-hidden="true">🎬</span>
+    <div class="vk-metin"><b>Bu sınavın videolu çözümü var (${v.dk} dk).</b><span>Önce kendin çöz, sonra izle: Eray Hoca her soruyu adım adım çözüyor.</span></div>
+    <a class="dugme video-dugme" href="${v.yol}">▶ Çözümü izle</a></div>`;
+// 📊 "Sonucumu gör"den sonra: videonun kendisi, soru soru atlama düğmeleriyle
+const YT_GOM = 'rel=0&hl=tr&cc_lang_pref=tr&cc_load_policy=0&iv_load_policy=3&playsinline=1&enablejsapi=1';
+// YouTube altyazısı kapalı başlasın (videoda yazılı altyazı zaten var): erayhocam.com/ingilizce/ingilizce.js ile aynı yöntem
+function altyaziKapali(ifr) {
+  const komut = f => { try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: [f] }), '*'); } catch (e) {} };
+  const kapat = () => { komut('captions'); komut('cc'); };
+  let oynadi = false;
+  ifr.addEventListener('load', () => {
+    oynadi = false;
+    try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'hz-yt', channel: 'widget' }), '*'); } catch (e) {}
+    kapat(); setTimeout(kapat, 1200);
+  });
+  window.addEventListener('message', m => {
+    if (m.source !== ifr.contentWindow || typeof m.data !== 'string') return;
+    let d; try { d = JSON.parse(m.data); } catch (e) { return; }
+    const durum = d.event === 'onStateChange' ? d.info : (d.event === 'infoDelivery' && d.info ? d.info.playerState : null);
+    if (d.event === 'onReady') kapat();
+    if (durum === 1 && !oynadi) { oynadi = true; kapat(); setTimeout(kapat, 800); }
+  });
+}
+const sonucVideo = v => `<h2>🎬 Şimdi çözümü izle</h2>
+    <p class="hz-not">Yanlış ya da emin olmadığın sorunun çözümüne atla:</p>
+    <div class="hz-video-atla">${v.s.map((t, i) => `<button class="dugme ikincil" data-t="${t}">${i + 1}. soru <small>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</small></button>`).join('')}</div>
+    <div class="hz-video-cerceve"><iframe src="https://www.youtube-nocookie.com/embed/${v.yt}?${YT_GOM}" title="Videolu çözüm" loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <p class="hz-not"><a href="${v.yol}">Videonun sayfası: bölümler ve videonun metni →</a></p>`;
 // 🔗 her denemenin kendi adresi var: /sinav/<kod>/ (Google ayrı sayfa olarak bulsun; _araclar/sinav_sayfalari.js sayfaları üretir).
 // Eski adresler (#/sinav/<kod>) yeni adrese yönlenir. Sayfa başlığı insanların aradığı ifadeyle: "6. Sınıf İngilizce 1. Dönem 1. Yazılı Soruları — Deneme 1"
 const yoldakiSinav = () => { const m = /\/sinav\/([a-z0-9-]+)\/?$/i.exec(location.pathname); return m && sinavBul(m[1]) ? m[1] : null; };
@@ -57,8 +90,10 @@ function anaSayfa(sinif, ders) {
     const yazililar = [...new Set(liste.map(s => s.yazili || 1))].sort((a, b) => b - a);
     sonuc = yazililar.map(y => {
       const grup = liste.filter(s => (s.yazili || 1) === y).sort((a, b) => a.senaryo - b.senaryo || a.deneme - b.deneme);
+      const videolu = grup.some(s => VIDEOLU_COZUM[s.kod]);
+      const serit = videolu ? `<a class="video-serit" href="/videolar/yazili-hazirlik/"><span aria-hidden="true">🎬</span><span><b>Videolu çözümler:</b> senaryonu seç, önce çöz, sonra izle.</span><span class="vs-git">Bütün videolar →</span></a>` : '';
       const not = y === 2 ? `<p class="yazili-not">Sınav tarihi henüz açıklanmadı. Her okul bu ${grup.length} senaryodan birini seçecek: şimdiden hepsine çalışabilirsin; okulunun senaryosu belli olunca yalnız onu çöz.</p>` : '';
-      return `<h2 class="yazili-baslik">${esc(grup[0].donem)}</h2>${not}<div class="kartlar-liste">${grup.map(kartHtml).join('')}</div>`;
+      return `<h2 class="yazili-baslik">${esc(grup[0].donem)}</h2>${serit}${not}<div class="kartlar-liste">${grup.map(kartHtml).join('')}</div>`;
     }).join('');
   }
   if (sinif && sinif === benimSinif()) {   // girişli öğrenci: sınıf kartları yok, doğrudan kendi listesi
@@ -81,6 +116,7 @@ function kartHtml(s) {
     <div class="k-alt"><b>${esc(dersAdi(s))}</b><br>${esc(s.donem)}${s.yazili === 2 ? '' : ` · Senaryo ${s.senaryo}`}</div>
     <div class="k-alt">${adet} soru · 100 puan</div>
     <div class="etiketler">${kaz}</div>
+    ${VIDEOLU_COZUM[s.kod] ? '<div class="k-video">🎬 Videolu çözüm</div>' : ''}
     <div class="k-git">Soruları aç →</div></a>`;
 }
 
@@ -120,12 +156,12 @@ function sinavSayfasi(s) {
   const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · ${esc(s.donem)} · ${s.yazili === 2 ? '' : `Deneme ${s.deneme} · `}Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
+    ${VIDEOLU_COZUM[s.kod] ? videoKutu(VIDEOLU_COZUM[s.kod]) : ''}
     <div class="arac-cubugu">
       <button class="dugme" id="b-yazdir">🖨 Sınavı yazdır / PDF</button>
       <button class="dugme" id="b-yazdir2" title="Yazı boyutunu gerekirse küçülterek sınavı en fazla 2 sayfaya sığdırır">🖨 2 sayfaya sığdır</button>
       <button class="dugme ikincil" id="b-anahtar">📄 Cevap anahtarını yazdır</button>
       <button class="dugme ikincil" id="b-hepsi">Tüm cevapları göster</button>
-      ${VIDEOLU_COZUM[s.kod] ? `<a class="dugme video-dugme" href="https://www.youtube.com/watch?v=${VIDEOLU_COZUM[s.kod]}&amp;list=${VIDEO_LISTE}" target="_blank" rel="noopener" title="Bu sınavın soru soru çözüm videosu (YouTube). Önce kendin çöz, sonra izle.">🎬 Videolu çözüm</a>` : ''}
     </div>
     <details class="kazanim-kutu"><summary>Bu sınavın kazanımları</summary>
       <table>${kaz}</table></details>
@@ -135,6 +171,7 @@ function sinavSayfasi(s) {
       <div class="hz-sonuc-dugmeler"><button class="dugme" id="b-sonuc">📊 Sonucumu gör</button>
         <button class="dugme ikincil" id="b-bastan">↺ Baştan çöz</button></div>
       <div id="hz-ozet" aria-live="polite" hidden></div>
+      <div id="hz-video" class="hz-video" hidden></div>
       <p class="hz-dipnot">Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.</p>
     </section>`;
   document.getElementById('b-yazdir').onclick = () => yazdir(s, false);
@@ -142,8 +179,23 @@ function sinavSayfasi(s) {
   document.getElementById('b-anahtar').onclick = () => yazdir(s, true);
   // 📊 toplam: yalnız kontrol edilen sorular sayılır
   const ozetKutu = document.getElementById('hz-ozet');
+  const videoYer = document.getElementById('hz-video');
+  const video = VIDEOLU_COZUM[s.kod];
   const ozetCiz = () => {
-    if (!Cevapla.sonucAcik()) { ozetKutu.hidden = true; return; }
+    const acik = Cevapla.sonucAcik();
+    if (video) {   // bir kez kurulur: puan yeniden çizilince video baştan başlamasın
+      videoYer.hidden = !acik;
+      if (acik && !videoYer.firstChild) {
+        videoYer.innerHTML = sonucVideo(video);
+        const ifr = videoYer.querySelector('iframe');
+        altyaziKapali(ifr);
+        videoYer.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => {
+          ifr.src = `https://www.youtube-nocookie.com/embed/${video.yt}?${YT_GOM}&start=${b.dataset.t}&autoplay=1`;
+          ifr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }; });
+      }
+    }
+    if (!acik) { ozetKutu.hidden = true; return; }
     const t = Cevapla.hesapla(s, puanlar);
     ozetKutu.hidden = false;
     ozetKutu.innerHTML = `<div class="hz-puan"><b>${t.puan}</b><span>/ 100 puan</span></div>
