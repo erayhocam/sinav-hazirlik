@@ -7,7 +7,7 @@ const dersAdi = s => `${s.sinif}. Sınıf ${DERSLER[s.ders]}`;
 const sinavBul = kod => SINAVLAR.find(s => s.kod === kod);
 // 🎬 Videolu çözüm: YouTube'daki soru soru çözüm videosu (Eray Hocam kanalı, "Yazılıya Hazırlık" listesi)
 const VIDEO_LISTE = 'PLCIv6-95Aopc';
-const VIDEOLU_COZUM = { '6-y2s1': 'e2gt-5TvOG8' };
+const VIDEOLU_COZUM = { '6-y2s1': 'e2gt-5TvOG8', '5-y2s1': 'Zklqt9uOgZM' };
 // 🔗 her denemenin kendi adresi var: /sinav/<kod>/ (Google ayrı sayfa olarak bulsun; _araclar/sinav_sayfalari.js sayfaları üretir).
 // Eski adresler (#/sinav/<kod>) yeni adrese yönlenir. Sayfa başlığı insanların aradığı ifadeyle: "6. Sınıf İngilizce 1. Dönem 1. Yazılı Soruları — Deneme 1"
 const yoldakiSinav = () => { const m = /\/sinav\/([a-z0-9-]+)\/?$/i.exec(location.pathname); return m && sinavBul(m[1]) ? m[1] : null; };
