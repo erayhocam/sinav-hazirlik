@@ -217,8 +217,9 @@ function sinavSayfasi(s) {
     k.querySelector('.cevap-dugme').onclick = () => ayarla(k, !k.classList.contains('acik'));
   });
   document.getElementById('b-sonuc').onclick = () => {
+    Cevapla.sonucAc(true);   // önce: sonuç açıkken boş kutularda da doğru cevap yazar
     kok.querySelectorAll('.soru-kart').forEach((k, i) => Cevapla.kontrol(k, s.sorular[i], i));
-    Cevapla.sonucAc(true); ozetCiz();
+    ozetCiz();
     ozetKutu.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   document.getElementById('b-bastan').onclick = () => {

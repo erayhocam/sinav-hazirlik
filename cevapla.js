@@ -83,7 +83,8 @@ const Cevapla = (() => {
     const cevap = `<b>${esc(a.cevap)}</b>`;
     if (s === 'dogru') return { sinif: 'iyi', html: '✅ Doğru' };
     if (s === 'yazim') return { sinif: 'iyi', html: `✅ Doğru <span class="hz-not">(yazımı: ${cevap})</span>` };
-    if (s === 'bos') return { sinif: 'bos', html: `⬜ Boş · Cevap: ${cevap}` };
+    // boş kutuda cevap yalnız sonuç açıldıktan sonra görünür (önce denesin; 13.12.2026). Hemen bakmak isteyen "Cevabı göster"i kullanır.
+    if (s === 'bos') return { sinif: 'bos', html: durum.sonuc ? `⬜ Boş · Cevap: ${cevap}` : '⬜ Boş · önce cevabını yaz' };
     if (!serbest(q)) return { sinif: 'kotu', html: `✗ Anahtardaki cevaptan farklı · Cevap: ${cevap}${a.aciklama ? `<div class="hz-not">${esc(a.aciklama)}</div>` : ''}` };
     const oz = durum.oz[i + '-' + j];
     const dugmeler = `<div class="hz-oz"><button type="button" data-oz="1" aria-pressed="${oz === 1}">✓ Doğru say</button><button type="button" data-oz="0" aria-pressed="${oz === 0}">✗ Yanlış</button></div>`;
