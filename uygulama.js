@@ -50,6 +50,16 @@ const sinavBaslik = s => s.yazili === 2
   ? `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları — Senaryo ${s.senaryo}`
   : `${dersAdi(s)} ${s.donem.replace(' Ortak Yazılı', ' Yazılı')} Soruları (Senaryo ${s.senaryo}) — Deneme ${s.deneme}`;
 
+// 🎯 "Yazılıda neler çıkar?" sayfası (erayhocam-site araclar/seo_sayfalar.py yazili_govde): aynı kural, İngilizce ve her senaryoya bir sınav (20.12.2026)
+function yaziliYol(s) {
+  if (s.ders !== 'ingilizce') return null;
+  const g = SINAVLAR.filter(x => x.ders === 'ingilizce' && x.sinif === s.sinif && x.donem === s.donem && (x.yazili || 1) === (s.yazili || 1));
+  if (g.length < 2 || new Set(g.map(x => x.senaryo)).size !== g.length) return null;
+  return `/yazili/${s.sinif}-sinif-${s.donem[0]}-donem-${s.yazili || 1}-yazili/`;
+}
+const yaziliTanit = (yol, baslik, metin, git, sinif) => `<a class="yz-tanit${sinif ? ' ' + sinif : ''}" href="${yol}"><span class="yt-ikon" aria-hidden="true">🎯</span>` +
+  `<span class="yt-metin"><b>${baslik}</b><span>${metin}</span></span><span class="yt-git">${git} <span aria-hidden="true">→</span></span></a>`;
+
 function kaydir() { window.scrollTo({ top: 0 }); }
 
 // 🔑 erayhocam.com ortak girişi ('eh-cl-oturum', /ortak/oturum.js): giriş yapmış öğrenci yalnız kendi sınıfının listesini görür,
@@ -93,7 +103,10 @@ function anaSayfa(sinif, ders) {
       const videolu = grup.some(s => VIDEOLU_COZUM[s.kod]);
       const serit = videolu ? `<a class="video-serit" href="/videolar/yazili-hazirlik/"><span aria-hidden="true">🎬</span><span><b>Videolu çözümler:</b> senaryonu seç, önce çöz, sonra izle.</span><span class="vs-git">Bütün videolar →</span></a>` : '';
       const not = y === 2 ? `<p class="yazili-not">Sınav tarihi henüz açıklanmadı. Her okul bu ${grup.length} senaryodan birini seçecek: şimdiden hepsine çalışabilirsin; okulunun senaryosu belli olunca yalnız onu çöz.</p>` : '';
-      return `<h2 class="yazili-baslik">${esc(grup[0].donem)}</h2>${serit}${not}<div class="kartlar-liste">${grup.map(kartHtml).join('')}</div>`;
+      const yz = yaziliYol(grup[0]);
+      const tanit = yz ? yaziliTanit(yz, `${esc(grup[0].donem.replace(' Ortak Yazılı', ' Yazılı'))}da neler çıkar?`,
+        'Senaryonu seç: hangi kazanımdan kaç soru gelecek, kazanım ne demek, hangi konu anlatımı ve kâğıtla çalışmalısın, hepsi tek sayfada.', 'Senaryoları incele') : '';
+      return `<h2 class="yazili-baslik">${esc(grup[0].donem)}</h2>${tanit}${serit}${not}<div class="kartlar-liste">${grup.map(kartHtml).join('')}</div>`;
     }).join('');
   }
   if (sinif && sinif === benimSinif()) {   // girişli öğrenci: sınıf kartları yok, doğrudan kendi listesi
@@ -156,6 +169,8 @@ function sinavSayfasi(s) {
   const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · ${esc(s.donem)} · ${s.yazili === 2 ? '' : `Deneme ${s.deneme} · `}Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
+    ${yaziliYol(s) ? yaziliTanit(yaziliYol(s) + '#senaryo-' + s.senaryo, 'Bu senaryoda neler çıkar?',
+      'Bu senaryonun kazanımları Türkçe açıklamalarıyla: hangi kazanımdan kaç soru gelecek, hangi konu anlatımı ve kâğıtla çalışmalısın.', 'Kazanımlara bak', 'kucuk') : ''}
     ${VIDEOLU_COZUM[s.kod] ? videoKutu(VIDEOLU_COZUM[s.kod]) : ''}
     <div class="arac-cubugu">
       <button class="dugme" id="b-yazdir">🖨 Sınavı yazdır / PDF</button>
