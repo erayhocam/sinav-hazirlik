@@ -99,6 +99,9 @@ sunucu.listen(0, '127.0.0.1', async () => {
       fs.rmSync(path.join(KOK, d), { recursive: true }); console.log('silindi:', d);
     }
   }
+  // öğretmen panelindeki "Hazırlık sınavları" ekranı için küçük özet (erayhocam-site ogretmen.js hz*)
+  fs.writeFileSync(path.join(KOK, 'panel.json'), JSON.stringify(SINAVLAR.map(s => ({ kod: s.kod, sinif: s.sinif, ders: s.ders, yazili: s.yazili || 1, donem: s.donem, senaryo: s.senaryo, deneme: s.deneme,
+    s: s.sorular.map(q => ({ k: q.kazanim, t: q.tema_adi, y: q.yonerge, a: q.alt_sorular.map(a => [a.soru, a.cevap]) })) }))), 'utf8');
   sunucu.close();
   console.log(`${n} deneme sayfası üretildi${hatalar.length ? '; HATA: ' + hatalar.join(', ') : ''}`);
   if (hatalar.length) process.exitCode = 1;

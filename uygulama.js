@@ -187,16 +187,18 @@ function sinavSayfasi(s) {
         <button class="dugme ikincil" id="b-bastan">↺ Baştan çöz</button></div>
       <div id="hz-ozet" aria-live="polite" hidden></div>
       <div id="hz-video" class="hz-video" hidden></div>
-      <p class="hz-dipnot">Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.</p>
+      <p class="hz-dipnot">${benimSinif() ? (Cevapla.gider() ? 'Yazdığın cevaplar bu cihazda saklanır. Hangi soruyu doğru, hangisini yanlış yaptığını öğretmenin de görür; ilk cevapların sayılır.'
+        : 'Bu cihazda daha önce çözülmüş bir sınav var, sonucu öğretmenine gitmiyor. “Baştan çöz” deyip kendin çözersen öğretmenin sonucunu görür.') : 'Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.'}</p>
     </section>`;
   document.getElementById('b-yazdir').onclick = () => yazdir(s, false);
   document.getElementById('b-yazdir2').onclick = () => yazdir(s, false, 2);
-  document.getElementById('b-anahtar').onclick = () => yazdir(s, true);
+  document.getElementById('b-anahtar').onclick = () => { s.sorular.forEach((q, i) => Cevapla.bakildi(i)); yazdir(s, true); };
   // 📊 toplam: yalnız kontrol edilen sorular sayılır
   const ozetKutu = document.getElementById('hz-ozet');
   const videoYer = document.getElementById('hz-video');
   const video = VIDEOLU_COZUM[s.kod];
   const ozetCiz = () => {
+    Cevapla.gonder(s, puanlar);   // girişli öğrencide sonuç öğretmene kaydedilir
     const acik = Cevapla.sonucAcik();
     if (video) {   // bir kez kurulur: puan yeniden çizilince video baştan başlamasın
       videoYer.hidden = !acik;
@@ -220,6 +222,7 @@ function sinavSayfasi(s) {
   };
   const ayarla = (kart, ac) => {
     const i = +kart.querySelector('.cevap-dugme').dataset.i;
+    if (ac) Cevapla.bakildi(i);
     kart.querySelector('.akis').innerHTML = ac ? cevapliHtml(i + 1, s.sorular[i], puanlar[i])
       : Kagit.soruHtml(i + 1, s.sorular[i], puanlar[i], 'ogrenci');
     Cevapla.kur(kart, s.sorular[i], i, ozetCiz);   // yeniden çizilen akışa kutular ve yazılan cevaplar geri gelir
@@ -234,6 +237,7 @@ function sinavSayfasi(s) {
   document.getElementById('b-sonuc').onclick = () => {
     Cevapla.sonucAc(true);   // önce: sonuç açıkken boş kutularda da doğru cevap yazar
     kok.querySelectorAll('.soru-kart').forEach((k, i) => Cevapla.kontrol(k, s.sorular[i], i));
+    Cevapla.acildi();   // boşların cevabı artık göründü: sonradan yazılan sayılmaz
     ozetCiz();
     ozetKutu.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };

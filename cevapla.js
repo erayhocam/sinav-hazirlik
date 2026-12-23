@@ -1,6 +1,8 @@
 // ✍️ Ekranda cevaplama (06.12.2026): her alt sorunun kâğıttaki cevap yerine bir kutu gelir; "Kontrol et" cevabı anahtarla
 // (doğru cevap + kabul listesi) karşılaştırır. Serbest yazmada (W kazanımları, cümle kurma) eşleşmezse öğrenci kendini değerlendirir.
-// Cevaplar yalnız bu cihazda saklanır (localStorage 'hz-cevap-<kod>'); sunucuya hiçbir şey gitmez. Yazdırılan kâğıt değişmez.
+// Cevaplar yalnız bu cihazda saklanır (localStorage 'hz-cevap-<kod>'). Yazdırılan kâğıt değişmez.
+// Giriş yapmış öğrencide yalnız SONUÇ (alt soru başına doğru/yanlış/boş) öğretmene kaydedilir (23.12.2026; erayhocam-site araclar/hazirlik_sema.sql).
+// durum.ilk: ilk kontroldeki sonuç; doğrusunu gördükten sonra düzeltmek onu değiştirmez. durum.bak: cevabına önceden bakılan sorular.
 // Neden: öğrenciler sayfayı ekranda çözülen test sandı, "yazılmıyor" dedi (6F, 06.12.2026).
 const Cevapla = (() => {
   let kod = '', durum = { v: {}, oz: {}, k: {} };
@@ -9,9 +11,11 @@ const Cevapla = (() => {
     kod = k;
     try { durum = JSON.parse(localStorage.getItem(anahtar()) || 'null') || {}; } catch (e) { durum = {}; }
     durum.v = durum.v || {}; durum.oz = durum.oz || {}; durum.k = durum.k || {};
+    if (durum.sonuc && !durum.ilk) durum.eski = 1;   // kayıt başlamadan önce bitmiş: doğruları görmüş, "Baştan çöz"e kadar gönderilmez
+    durum.ilk = durum.ilk || {}; durum.bak = durum.bak || {}; durum.gor = durum.gor || {};
   }
   function kaydet() { try { localStorage.setItem(anahtar(), JSON.stringify(durum)); } catch (e) { /* kayıt yoksa da çalışır */ } }
-  function sifirla() { durum = { v: {}, oz: {}, k: {} }; try { localStorage.removeItem(anahtar()); } catch (e) {} }
+  function sifirla() { yolla(); durum = { v: {}, oz: {}, k: {}, ilk: {}, bak: {}, gor: {} }; try { localStorage.removeItem(anahtar()); } catch (e) {} }
 
   // ---------------- karşılaştırma ----------------
   const ACIK = [[/\bcan'?t\b|\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'],
@@ -149,7 +153,54 @@ const Cevapla = (() => {
     dugme.onclick = () => { kontrol(kart, q, i); if (degisti) degisti(); };
     if (durum.k[i]) sonuclariGoster(kart, q, i);
   }
-  function kontrol(kart, q, i) { durum.k[i] = 1; kaydet(); sonuclariGoster(kart, q, i); }
+  function kontrol(kart, q, i) { durum.k[i] = 1; kilitle(q, i); kaydet(); sonuclariGoster(kart, q, i); }
+
+  // ---------------- öğretmene giden sonuç (yalnız girişli öğrenci) ----------------
+  function oturum() { try { const o = JSON.parse(localStorage.getItem('eh-cl-oturum') || 'null'); return o && o.tur === 'ogrenci' && o.token ? o : null; } catch (e) { return null; } }
+  const kimlik = o => o ? (o.ad || '') + '|' + (o.sinif || '') : '';
+  // Bu cihazdaki sonuç şu an girişli öğrencinin mi? Kardeşin ya da girişsiz çözenin sonucu başkasının adına gitmez.
+  const gider = () => !durum.eski && (durum.kim === undefined || durum.kim === kimlik(oturum()));
+  function kilitle(q, i) {   // ilk cevap kalır; boş bırakılan, doğrusu henüz gösterilmediyse sonradan doldurulabilir
+    if (durum.kim === undefined) durum.kim = kimlik(oturum());
+    q.alt_sorular.forEach((a, j) => {
+      const n = i + '-' + j, onceki = durum.ilk[n];
+      if (onceki && !(onceki === 'b' && !durum.acildi && !durum.gor[i])) return;
+      const s = karsilastir(q, a, durum.v[n]);
+      durum.ilk[n] = s === 'dogru' || s === 'yazim' ? 'd' : s === 'bos' ? 'b' : serbest(q) ? 'k' : 'y';
+    });
+  }
+  function bakildi(i) { durum.gor[i] = 1; if (!durum.k[i]) durum.bak[i] = 1; kaydet(); }
+  function ilkSonuc(s, puanlar) {
+    let puan = 0;
+    const cevap = s.sorular.map((q, i) => q.alt_sorular.map((a, j) => {
+      const n = i + '-' + j; let h = durum.ilk[n] || '.';
+      if (h === 'k') h = durum.oz[n] === 1 ? 'd' : durum.oz[n] === 0 ? 'y' : 'k';
+      if (h === 'd') puan += puanlar[i] / q.alt_sorular.length;
+      return h;
+    }).join('')).join('|');
+    return { puan: Math.round(puan), cevap, bakilan: Object.keys(durum.bak).map(i => +i + 1) };
+  }
+  const API = '/veli/rest/v1/rpc/hazirlik_kaydet';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImVyYXlob2NhbSIsImlhdCI6MTc5NjA2NjU2MH0.zo8FpRf7swAfQ19V5SXvr9QWpNpVpmifSR4d9TmI5tM';   // herkese açık anahtar (ortak/oturum.js ile aynı)
+  let bekle = 0, sira = null, sonGiden = '';
+  function gonder(s, puanlar) { sira = [s, puanlar]; clearTimeout(bekle); bekle = setTimeout(yolla, 1200); }
+  function yolla() {
+    clearTimeout(bekle);
+    if (!sira) return;
+    const [s, puanlar] = sira; sira = null;
+    const o = oturum();
+    if (!o || o.gozlem || s.kod !== kod || !gider()) return;
+    const r = ilkSonuc(s, puanlar);
+    if (!/[dyk]/.test(r.cevap)) return;
+    if (!durum.d) { durum.d = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); kaydet(); }
+    const govde = JSON.stringify({ p_token: o.token, p_kod: s.kod, p_deneme: durum.d, p_puan: r.puan, p_cevap: r.cevap, p_bakilan: r.bakilan, p_gorunum: o.gorunum === 'veli' ? 'veli' : 'ogrenci' });
+    if (govde === sonGiden) return;
+    sonGiden = govde;
+    fetch(API, { method: 'POST', keepalive: true, headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: govde })
+      .then(x => { if (!x.ok) throw 0; }).catch(() => { sonGiden = ''; });   // bağlantı yoksa: sonraki kontrolde ya da sayfa yeniden açılınca
+  }
+  addEventListener('pagehide', yolla);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) yolla(); });
   const yazildi = (q, i) => q.alt_sorular.some((a, j) => norm(durum.v[i + '-' + j]));
 
   // bütün sınav: puan = her alt soru eşit pay (puanlar[i] / alt soru sayısı)
@@ -167,6 +218,6 @@ const Cevapla = (() => {
     return t;
   }
   const kontrolEdildi = i => !!durum.k[i];
-  return { yukle, kur, kontrol, hesapla, sifirla, yazildi, kontrolEdildi, sonucAcik: () => !!durum.sonuc, sonucAc: v => { durum.sonuc = v ? 1 : 0; kaydet(); },
-    _test: { norm, karsilastir, yerler, serbest } };
+  return { yukle, kur, kontrol, hesapla, sifirla, yazildi, kontrolEdildi, sonucAcik: () => !!durum.sonuc, sonucAc: v => { durum.sonuc = v ? 1 : 0; kaydet(); }, acildi: () => { durum.acildi = 1; kaydet(); }, bakildi, gonder, gider,
+    _test: { norm, karsilastir, yerler, serbest, ilkSonuc } };
 })();
