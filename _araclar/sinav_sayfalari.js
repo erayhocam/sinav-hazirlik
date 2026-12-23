@@ -76,6 +76,28 @@ function sayfa(sablon, s, main) {
   return `<!-- Otomatik üretildi: _araclar/sinav_sayfalari.js (elle düzenlemeyin; index.html / veri.js değişince yeniden üretin) -->\n` + h;
 }
 
+// 🔗 Bütün sınavlara düz bağlantı (23.12.2026): liste JavaScript ile ve yalnız seçili sınıf için çizildiğinden Google /sinav/ sayfasında
+// sınavlara bağlantı göremiyordu. index.html'e yazılır, şablondan deneme sayfalarına da geçer; girişli öğrencide uygulama.js gizler.
+function tumSinavlar() {
+  const kart = n => {
+    const l = SINAVLAR.filter(s => s.sinif === n), gruplar = [...new Set(l.map(s => s.donem + '|' + s.ders))].sort((a, b) => (/2\. Ortak/.test(b) - /2\. Ortak/.test(a)) || (/ingilizce$/.test(b) - /ingilizce$/.test(a)));
+    const yol = `/yazili/${n}-sinif-1-donem-2-yazili/`;
+    return `<div class="ts-kart"><h3>${n}. Sınıf</h3>` + gruplar.map(g => {
+      const [donem, ders] = g.split('|');
+      const li = l.filter(s => s.donem === donem && s.ders === ders).sort((a, b) => a.senaryo - b.senaryo || a.deneme - b.deneme)
+        .map(s => `<a href="/sinav/${s.kod}/">${s.yazili === 2 ? 'Senaryo ' + s.senaryo : 'Deneme ' + s.deneme}</a>`).join(' ');
+      return `<p><b>${ders === 'ingilizce' ? '' : DERSLER[ders] + ' '}${donem.replace(' Ortak Yazılı', ' Yazılı')}</b><br>${li}</p>`;
+    }).join('') + `<p><a href="${yol}">2. Yazılıda neler çıkar?</a></p></div>`;
+  };
+  return `<nav class="tum-sinavlar" aria-labelledby="ts-baslik"><h2 id="ts-baslik">Bütün hazırlık sınavları</h2><div class="ts-izgara">${[5, 6, 7, 8].map(kart).join('')}</div>` +
+    '<p class="ts-alt"><a href="/yazili/">İngilizce yazılıda neler çıkar?</a> · <a href="/yazili/meb-hazirlik-1-donem-2/">MEB hazırlık soruları ve cevapları</a> · <a href="/videolar/yazili-hazirlik/">Videolu çözümler</a></p></nav>';
+}
+{
+  const f = path.join(KOK, 'index.html'), h = fs.readFileSync(f, 'utf8'), re = /(<!-- TUM-SINAVLAR:[^>]*-->)[\s\S]*?(<!-- \/TUM-SINAVLAR -->)/;
+  if (!re.test(h)) throw new Error('index.html içinde TUM-SINAVLAR işareti yok');
+  fs.writeFileSync(f, h.replace(re, (_, a, b) => a + tumSinavlar() + b), 'utf8');
+}
+
 sunucu.listen(0, '127.0.0.1', async () => {
   const port = sunucu.address().port, sablon = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8');
   let n = 0; const hatalar = [];

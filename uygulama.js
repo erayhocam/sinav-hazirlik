@@ -102,7 +102,7 @@ function anaSayfa(sinif, ders) {
       const grup = liste.filter(s => (s.yazili || 1) === y).sort((a, b) => a.senaryo - b.senaryo || a.deneme - b.deneme);
       const videolu = grup.some(s => VIDEOLU_COZUM[s.kod]);
       const serit = videolu ? `<a class="video-serit" href="/videolar/yazili-hazirlik/"><span aria-hidden="true">🎬</span><span><b>Videolu çözümler:</b> senaryonu seç, önce çöz, sonra izle.</span><span class="vs-git">Bütün videolar →</span></a>` : '';
-      const not = y === 2 ? `<p class="yazili-not">Sınav tarihi henüz açıklanmadı. Her okul bu ${grup.length} senaryodan birini seçecek: şimdiden hepsine çalışabilirsin; okulunun senaryosu belli olunca yalnız onu çöz.</p>` : '';
+      const not = y === 2 ? `<p class="yazili-not">İngilizce yazılısı 11 Ocak 2027 Pazartesi. Her okul bu ${grup.length} senaryodan birini seçecek: şimdiden hepsine çalışabilirsin; okulunun senaryosu belli olunca yalnız onu çöz.</p>` : '';
       const yz = yaziliYol(grup[0]);
       const tanit = yz ? yaziliTanit(yz, `${esc(grup[0].donem.replace(' Ortak Yazılı', ' Yazılı'))}da neler çıkar?`,
         'Senaryonu seç: hangi kazanımdan kaç soru gelecek, kazanım ne demek, hangi konu anlatımı ve kâğıtla çalışmalısın, hepsi tek sayfada.', 'Senaryoları incele') : '';
@@ -308,6 +308,8 @@ function yonlendir() {
   const sinav = yoldaki ? sinavBul(yoldaki) : null;
   document.body.classList.toggle('sinav-ici', !!sinav);   // deneme açıkken büyük "ÖNEMLİ BİLGİ" kutusu gizlenir (soruyu aşağı itmesin); liste sayfalarında görünür
   const ben = benimSinif();
+  const tum = document.querySelector('.tum-sinavlar');   // bütün sınavların listesi: girişli öğrenci yalnız kendi sınıfını görür
+  if (tum) tum.hidden = !!ben;
   geriAyarla(sinav ? `#/${sinav.sinif}/${sinav.ders}` : !ben && SINIFLAR.includes(+p[0]) ? '#/' : '');
   if (sinav) sinavSayfasi(sinav);
   else if (ben) anaSayfa(ben, +p[0] === ben && p[1] ? p[1] : 'ingilizce');   // başka sınıf / sınıf seçimi istense de kendi sınıfı
