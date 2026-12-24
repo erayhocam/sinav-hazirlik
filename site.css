@@ -314,7 +314,7 @@ h1 { font-weight: 800; letter-spacing: -.02em; color: var(--eh-lacivert); }
 .yz-tanit .yt-ikon { font-size: 2.1rem; line-height: 1; }
 .yz-tanit .yt-metin { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 280px; font-size: .97rem; line-height: 1.4; }
 .yz-tanit .yt-metin b { font-size: 1.2rem; color: #8a4f12; }
-.yz-tanit .yt-git { margin-left: auto; padding: .55rem 1rem; border-radius: 999px; background: #b9772f; color: #fff; font-weight: 900; white-space: nowrap; }
+.yz-tanit .yt-git { margin-left: auto; padding: .55rem 1rem; border-radius: 999px; background: #96591a; color: #fff; font-weight: 900; white-space: nowrap; }
 .yz-tanit.kucuk { margin: .4rem 0 .9rem; padding: .75rem 1rem; }
 .yz-tanit.kucuk .yt-metin b { font-size: 1.05rem; }
 @media (max-width: 600px) { .yz-tanit .yt-git { width: 100%; text-align: center; margin-left: 0; } }
