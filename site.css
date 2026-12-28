@@ -332,3 +332,31 @@ h1 { font-weight: 800; letter-spacing: -.02em; color: var(--eh-lacivert); }
 .ts-alt { font-size: .95rem; line-height: 1.9; }
 @media (max-width: 860px) { .ts-izgara { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 460px) { .ts-izgara { grid-template-columns: 1fr; } }
+
+/* ---------- düğmeler kabarık ve renkli (28.12.2026: "yazı gibi duruyordu"); ana sitedeki calisma.css .cl-dugme ile aynı görünüş ---------- */
+.dugme { --a: #f4f7fd; --z: #dfe8f7; --c: #a9bcdc; --y: #1c3563; display: inline-flex; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; min-height: 44px;
+  padding: 8px 17px 11px; border-radius: 14px; font-size: .97rem; line-height: 1.25; text-decoration: none; }
+.dugme:not(.video-dugme), .hz-sonuc-kutu .dugme.ikincil { background: linear-gradient(180deg, var(--a), var(--z)); color: var(--y); border: 0; box-shadow: inset 0 0 0 1.5px var(--c), inset 0 -4px 0 var(--c), 0 6px 14px -5px rgba(20,38,74,.28); }
+.dugme.d-mavi { --a: #f3fafc; --z: #d3eaf1; --c: #86bfd1; --y: #1d566b; }
+.dugme.d-bronz { --a: #fffaf2; --z: #fbe5c6; --c: #e2b577; --y: #7a4a10; }
+.dugme.d-yesil { --a: #f3fcf8; --z: #cfeee1; --c: #82cbb0; --y: #14604a; }
+.dugme.video-dugme { display: inline-flex; background: linear-gradient(180deg, #d93025, #b3231a); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.24), 0 6px 14px -4px rgba(217,48,37,.45); }
+.hz-sonuc-kutu .dugme:not(.ikincil) { background: linear-gradient(180deg, #2c7590, #1f5367); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.24), 0 6px 14px -4px rgba(20,38,74,.38); }
+.dugme:hover { transform: translateY(-2px); } .dugme:active { transform: translateY(1px); }
+.dugme:focus-visible, .kontrol-dugme:focus-visible, .cevap-dugme:focus-visible, .tum-sinavlar a:focus-visible { outline: 3px solid rgba(61,138,166,.6); outline-offset: 2px; }
+.dugme .i { flex: none; width: 30px; height: 30px; margin: -2px 0 -2px -7px; display: grid; place-items: center; border-radius: 9px; background: #fff; font-size: 17px; line-height: 1; box-shadow: 0 1px 3px rgba(20,38,74,.2); }
+.dugme .i img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.arac-cubugu { gap: 12px; }
+.kontrol-dugme, .cevap-dugme { border-radius: 14px; padding: 8px 17px 11px; min-height: 42px; }
+.kontrol-dugme { background: linear-gradient(180deg, #2c7590, #1f5367); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.24), 0 6px 14px -4px rgba(20,38,74,.38); }
+.soru-kart:not(.acik) .cevap-dugme { background: linear-gradient(180deg, #f3fcf8, #cfeee1); color: #14604a; box-shadow: inset 0 0 0 1.5px #82cbb0, inset 0 -4px 0 #82cbb0, 0 6px 14px -5px rgba(20,38,74,.28); }
+.tum-sinavlar a { display: inline-flex; align-items: center; min-height: 34px; box-sizing: border-box; margin: 4px 3px 4px 0; padding: 5px 11px 7px; border-radius: 11px; font-size: 13.5px; line-height: 1.25; text-decoration: none; color: #1d566b;
+  background: linear-gradient(180deg, #f6fbfd, #d8ecf2); box-shadow: inset 0 0 0 1.5px #97c6d5, inset 0 -3px 0 #97c6d5, 0 3px 8px -3px rgba(20,38,74,.25); transition: transform .14s ease; }
+.tum-sinavlar a:hover { transform: translateY(-2px); } .tum-sinavlar a:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .dugme, .tum-sinavlar a { transition: none; } }
+.yz-tanit .yt-git { border-radius: 14px; padding: .5rem 1rem .7rem; background: linear-gradient(180deg, #a5621d, #82490f); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.24), 0 6px 14px -4px rgba(120,70,20,.45); }
+.kazanim-kutu summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 7px 15px 10px; border-radius: 13px; color: #1c3563; list-style: none;
+  background: linear-gradient(180deg, #f4f7fd, #dfe8f7); box-shadow: inset 0 0 0 1.5px #a9bcdc, inset 0 -3px 0 #a9bcdc, 0 5px 12px -5px rgba(20,38,74,.28); }
+.kazanim-kutu summary::-webkit-details-marker { display: none; }
+.kazanim-kutu summary::after { content: "▾"; font-size: 1.1em; line-height: 1; transition: transform .15s; }
+.kazanim-kutu[open] summary::after { transform: rotate(180deg); }

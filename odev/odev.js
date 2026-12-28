@@ -81,7 +81,7 @@
     d.hidden = !hedef;
     d.onclick = function () { if (taslak && taslak.fotolar.length && /^#\/gonder/.test(location.hash) && !confirm('Eklediğin fotoğraflar gönderilmedi. Çıkılsın mı?')) return; taslak = null; location.hash = hedef; };
   }
-  function hataGoster(e) { kok.innerHTML = '<div class="hata">' + esc(e.message || e) + '</div><p><button class="dugme acik" onclick="location.reload()">↻ Yeniden dene</button></p>'; }
+  function hataGoster(e) { kok.innerHTML = '<div class="hata">' + esc(e.message || e) + '</div><p><button class="dugme acik" onclick="location.reload()">↻ Yeniden Dene</button></p>'; }
 
   // ---------- giriş ----------
   function girisSayfasi() {
@@ -91,7 +91,7 @@
       '<label class="alan"><span>Öğrenci numaran</span><input id="g-no" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="username" placeholder="Örn. 128" required></label>' +
       '<label class="alan"><span>PIN kodu (veli PIN\'i)</span><span class="pin-sar"><input id="g-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="6 haneli kod" required>' +
       '<button type="button" class="pin-goz" id="g-goz" aria-label="PIN kodunu göster" aria-pressed="false">👁</button></span></label>' +
-      '<div id="g-hata"></div><button class="dugme ana tam" id="g-dugme">Giriş yap</button>' +
+      '<div id="g-hata"></div><button class="dugme ana tam" id="g-dugme">Giriş Yap</button>' +
       '<p class="soluk kucuk">PIN kodu, Veli Portalı\'na girerken kullanılan koddur. Bilmiyorsan İngilizce öğretmenine sor.</p></form>';
     $('#g-goz').addEventListener('click', function () {   // veli portalındaki gibi: PIN'i göster / gizle
       var p = $('#g-pin'), acik = p.type === 'password';
@@ -133,8 +133,8 @@
       (hazir ? '<div class="bilgi">🎉 <b>' + hazir + '</b> gönderiminin sonucu hazır. Aşağıdaki listeden bakabilirsin.</div>' : '') +
       '<div class="secenekler">' +
       '<button class="secenek" onclick="location.hash=\'#/odevler\'"><span class="ikon">📘</span><b>Ödevlerim' + (bek.length ? '<span class="rozet">' + bek.length + '</span>' : '') + '</b><small>Öğretmeninin verdiği ödevi çözüp fotoğrafını gönder.</small></button>' +
-      '<button class="secenek" onclick="location.hash=\'#/gonder/serbest\'"><span class="ikon">✍️</span><b>Serbest gönderim</b><small>İngilizce yazın, defterin ya da yaptığın bir çalışma.</small></button>' +
-      '<button class="secenek" onclick="location.hash=\'#/gonder/soru\'"><span class="ikon">❓</span><b>Zorlandığım soru</b><small>Anlamadığın bir İngilizce soruyu gönder; önce ipucu gelsin.</small></button>' +
+      '<button class="secenek" onclick="location.hash=\'#/gonder/serbest\'"><span class="ikon">✍️</span><b>Serbest Gönderim</b><small>İngilizce yazın, defterin ya da yaptığın bir çalışma.</small></button>' +
+      '<button class="secenek" onclick="location.hash=\'#/gonder/soru\'"><span class="ikon">❓</span><b>Zorlandığım Soru</b><small>Anlamadığın bir İngilizce soruyu gönder; önce ipucu gelsin.</small></button>' +
       '</div><h2>Gönderimlerim</h2>' +
       (G.length ? '<div class="liste">' + G.map(gonderimOge).join('') + '</div>' : '<div class="bos-liste">Henüz bir şey göndermedin.</div>');
     if (o.eh) $('#cikis').style.display = 'none';   // ortak girişte çıkış sağ üstteki ad menüsünde
@@ -189,7 +189,7 @@
     if (odevId === '-') odevId = '';
     if (onceki) {   // ✍️ 2. deneme: geri bildirimden sonra düzeltip yeniden gönderme
       on = veri.gonderimler.filter(function (g) { return g.id === onceki; })[0];
-      if (!on || on.durum !== 'onayli' || on.onceki || on.duzeltildi) { kok.innerHTML = '<div class="hata">Bu gönderim düzeltilip yeniden gönderilemez (ya zaten gönderdin ya da sonucu henüz gelmedi).</div><a class="dugme acik" href="#/">Ana sayfa</a>'; return; }
+      if (!on || on.durum !== 'onayli' || on.onceki || on.duzeltildi) { kok.innerHTML = '<div class="hata">Bu gönderim düzeltilip yeniden gönderilemez (ya zaten gönderdin ya da sonucu henüz gelmedi).</div><a class="dugme acik" href="#/">Ana Sayfa</a>'; return; }
     }
     if (tur === 'odev') {
       od = veri.odevler.filter(function (o) { return o.id === odevId; })[0];
@@ -203,15 +203,15 @@
     var duzeltme = on ? '<div class="kutu-adim"><b>✍️ Düzeltip yeniden gönderiyorsun</b><div class="metin">Öğretmeninin geri bildirimine göre çalışmanı düzelt, sonra yeni fotoğrafını çek.' +
       (s0.adim ? '<br><b>Bir sonraki adımın:</b> ' + esc(s0.adim) : '') + (s0.gelisim ? '<br><b>Geliştirmen gereken:</b> ' + esc(s0.gelisim) : '') + '</div></div>' : '';
     var aciklama = duzeltme + (tur === 'odev' ? '<div class="beyaz"><h2>📘 ' + esc(od.baslik) + '</h2>' + (od.aciklama ? '<p class="metin">' + esc(od.aciklama) + '</p>' : '') +
-        (od.son ? '<p class="soluk kucuk">Son gün: ' + esc(gun(od.son)) + '</p>' : '') + (od.pdf ? '<p><a class="dugme acik" href="#" id="pdf-ac">📄 Ödev kâğıdını aç</a></p>' : '') + '</div>'
+        (od.son ? '<p class="soluk kucuk">Son gün: ' + esc(gun(od.son)) + '</p>' : '') + (od.pdf ? '<p><a class="dugme acik" href="#" id="pdf-ac">📄 Ödev Kâğıdını Aç</a></p>' : '') + '</div>'
       : tur === 'soru' ? '<p class="alt-baslik">Zorlandığın İngilizce sorunun fotoğrafını çek. Öğretmenin önce ipucu verecek; istersen sonra cevabı da açabileceksin.</p>'
         : '<p class="alt-baslik">İngilizce yazdığın bir metni, defterini ya da yaptığın bir çalışmayı gönder; öğretmenin kontrol etsin.</p>');
     var notEtiket = tur === 'soru' ? 'Hangi soruda zorlandın? (isteğe bağlı)' : 'Öğretmenine not (isteğe bağlı)';
     var notYer = tur === 'soru' ? 'Örnek: 3. sorudaki boşluğu anlamadım.' : 'Örnek: 2. sayfa arkada.';
     kok.innerHTML = '<h1>' + t.ikon + ' ' + esc(t.ad) + '</h1>' + aciklama +
-      '<div class="beyaz"><div class="satir ayri"><h2 style="margin:0">Fotoğraflar</h2><button class="bag kucuk" id="rehber-ac">📖 Nasıl çekilir?</button></div>' +
+      '<div class="beyaz"><div class="satir ayri"><h2 style="margin:0">Fotoğraflar</h2><button class="bag kucuk" id="rehber-ac">📖 Nasıl Çekilir?</button></div>' +
       '<div class="foto-izgara" id="izgara"></div>' +
-      '<div class="foto-ekle"><button class="dugme ana" id="kamera">📷 Kamerayla çek</button><button class="dugme acik" id="galeri">🖼️ Galeriden seç</button></div>' +
+      '<div class="foto-ekle"><button class="dugme ana" id="kamera">📷 Kamerayla Çek</button><button class="dugme acik" id="galeri">🖼️ Galeriden Seç</button></div>' +
       '<input type="file" accept="image/*" capture="environment" class="gizli-girdi" id="girdi-kamera"><input type="file" accept="image/*" multiple class="gizli-girdi" id="girdi-galeri">' +
       '<label class="alan" style="margin-top:1rem"><span>' + notEtiket + '</span><textarea id="not" maxlength="500" placeholder="' + esc(notYer) + '"></textarea></label>' +
       '<div id="g-durum"></div><button class="dugme yesil tam" id="gonder" disabled>Gönder</button></div>';
@@ -265,8 +265,8 @@
     var on = s.tuval.toDataURL('image/jpeg', 0.6);
     d.innerHTML = '<div class="beyaz"><img src="' + on + '" alt="">' +
       (k.red ? '<div class="hata">📷 ' + esc(k.red) + '</div>' : '<div class="uyari">⚠️ ' + k.uyarilar.map(esc).join('<br>') + '<br>Daha net çekersen sonucun daha doğru olur.</div>') +
-      '<div class="satir">' + (k.red ? '' : '<button class="dugme acik" data-k="ekle">Yine de ekle</button>') +
-      '<button class="dugme ana" data-k="yeniden">📷 Yeniden çek</button><button class="bag" data-k="kapat">Vazgeç</button></div></div>';
+      '<div class="satir">' + (k.red ? '' : '<button class="dugme acik" data-k="ekle">Yine de Ekle</button>') +
+      '<button class="dugme ana" data-k="yeniden">📷 Yeniden Çek</button><button class="bag" data-k="kapat">Vazgeç</button></div></div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
@@ -291,7 +291,7 @@
         taslak = null;
         kok.innerHTML = '<div class="beyaz" style="text-align:center"><div style="font-size:3rem">✅</div><h2>Gönderildi!</h2>' +
           '<p>Öğretmenin inceleyince sonucu <b>Gönderimlerim</b> listesinde göreceksin.</p>' +
-          '<div class="satir" style="justify-content:center"><a class="dugme ana" href="#/">Ana sayfa</a><a class="dugme acik" href="#/g/' + esc(j.id) + '">Gönderimi gör</a></div></div>';
+          '<div class="satir" style="justify-content:center"><a class="dugme ana" href="#/">Ana Sayfa</a><a class="dugme acik" href="#/g/' + esc(j.id) + '">Gönderimi Gör</a></div></div>';
         yukle().catch(function () {});
         return;
       }
@@ -305,7 +305,7 @@
   // ---------- gönderim ayrıntısı ----------
   function ayrintiSayfasi(id) {
     var g = veri.gonderimler.filter(function (x) { return x.id === id; })[0];
-    if (!g) { kok.innerHTML = '<div class="hata">Gönderim bulunamadı.</div><a class="dugme acik" href="#/">Ana sayfa</a>'; return; }
+    if (!g) { kok.innerHTML = '<div class="hata">Gönderim bulunamadı.</div><a class="dugme acik" href="#/">Ana Sayfa</a>'; return; }
     var t = TUR[g.tur] || TUR.serbest, od = g.odev ? veri.odevler.filter(function (o) { return o.id === g.odev; })[0] : null, o = oturum();
     document.title = t.ad;
     var fotolar = g.foto ? '<div class="sonuc-fotolar">' + Array.apply(null, Array(g.foto)).map(function (_, i) {
@@ -314,14 +314,14 @@
     var govde = '';
     if (g.durum === 'inceleniyor') govde = '<div class="bilgi">⏳ Öğretmenin gönderimini inceliyor. Sonuç hazır olunca burada görünecek.</div>';
     else if (g.durum === 'geri') govde = '<div class="hata">↩️ Bu gönderim sana geri gönderildi.</div>' + notHtml(g.ogretmenNotu) +
-      '<a class="dugme ana" href="#/gonder/' + esc(g.tur) + (g.odev || g.onceki ? '/' + esc(g.odev || '-') : '') + (g.onceki ? '/' + esc(g.onceki) : '') + '">📷 Yeniden gönder</a>';
+      '<a class="dugme ana" href="#/gonder/' + esc(g.tur) + (g.odev || g.onceki ? '/' + esc(g.odev || '-') : '') + (g.onceki ? '/' + esc(g.onceki) : '') + '">📷 Yeniden Gönder</a>';
     else if (g.durum === 'onayli') {
       govde = sonucHtml(g.sonuc || {}, g.tur) + notHtml(g.ogretmenNotu); okunduYap(g.id);
       // ✍️ geri bildirimi kullanıp düzelt (bir kez): puanı değiştirmez, öğretmen yeni hâlini görür
       var sonra = veri.gonderimler.filter(function (x) { return x.onceki === g.id && x.durum !== 'geri'; })[0];
       if (g.tur !== 'soru' && !g.onceki && !sonra && !g.duzeltildi && (g.sonuc || {}).maddeler && (g.sonuc.maddeler.some(function (m) { return m.durum !== 'dogru'; })))
         govde += '<div class="kutu-adim"><b>✍️ Şimdi düzelt</b><div class="metin">Geri bildirime göre yanlışlarını düzelt ve yeniden gönder. Öğretmenin düzelttiğin hâlini görecek.</div>' +
-          '<a class="dugme ana" href="#/gonder/' + esc(g.tur) + '/' + esc(g.odev || '-') + '/' + esc(g.id) + '">✍️ Düzeltip yeniden gönder</a></div>';
+          '<a class="dugme ana" href="#/gonder/' + esc(g.tur) + '/' + esc(g.odev || '-') + '/' + esc(g.id) + '">✍️ Düzeltip Yeniden Gönder</a></div>';
       else if (sonra) govde += '<p class="soluk kucuk">✍️ Bu çalışmayı düzeltip yeniden gönderdin. <a href="#/g/' + esc(sonra.id) + '">Düzeltilmiş hâlini gör ›</a></p>';
     }
     if (g.onceki) govde = '<p class="soluk kucuk">✍️ Bu, düzeltip yeniden gönderdiğin hâli. <a href="#/g/' + esc(g.onceki) + '">İlk gönderimini gör ›</a></p>' + govde;
@@ -353,7 +353,7 @@
     if (s.kural) h += '<div class="kutu-kural"><b>📐 Kural</b><div class="metin">' + esc(s.kural) + '</div></div>';
     if (s.cevap || s.cozum) {
       var c = '<div class="kutu-cevap"><b>✔ Cevap</b>' + (s.cevap ? '<div class="metin" style="font-weight:800">' + esc(s.cevap) + '</div>' : '') + (s.cozum ? '<div class="metin" style="margin-top:.4rem">' + esc(s.cozum) + '</div>' : '') + '</div>';
-      h += (tur === 'soru' && s.ipucu) ? '<p class="soluk kucuk">Önce ipucuyla kendin dene. Takılırsan cevabı açabilirsin.</p><button class="dugme acik" id="cevap-ac">👀 Cevabı göster</button><div id="cevap-kutu" hidden>' + c + '</div>' : c;
+      h += (tur === 'soru' && s.ipucu) ? '<p class="soluk kucuk">Önce ipucuyla kendin dene. Takılırsan cevabı açabilirsin.</p><button class="dugme acik" id="cevap-ac">👀 Cevabı Göster</button><div id="cevap-kutu" hidden>' + c + '</div>' : c;
     }
     return h || '<p>Öğretmenin gönderimini inceledi.</p>';
   }

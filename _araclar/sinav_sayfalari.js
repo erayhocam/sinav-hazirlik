@@ -87,10 +87,10 @@ function tumSinavlar() {
       const li = l.filter(s => s.donem === donem && s.ders === ders).sort((a, b) => a.senaryo - b.senaryo || a.deneme - b.deneme)
         .map(s => `<a href="/sinav/${s.kod}/">${s.yazili === 2 ? 'Senaryo ' + s.senaryo : 'Deneme ' + s.deneme}</a>`).join(' ');
       return `<p><b>${ders === 'ingilizce' ? '' : DERSLER[ders] + ' '}${donem.replace(' Ortak Yazılı', ' Yazılı')}</b><br>${li}</p>`;
-    }).join('') + `<p><a href="${yol}">2. Yazılıda neler çıkar?</a></p></div>`;
+    }).join('') + `<p><a href="${yol}">2. Yazılıda Neler Çıkar?</a></p></div>`;
   };
-  return `<nav class="tum-sinavlar" aria-labelledby="ts-baslik"><h2 id="ts-baslik">Bütün hazırlık sınavları</h2><div class="ts-izgara">${[5, 6, 7, 8].map(kart).join('')}</div>` +
-    '<p class="ts-alt"><a href="/yazili/">İngilizce yazılıda neler çıkar?</a> · <a href="/yazili/meb-hazirlik-1-donem-2/">MEB hazırlık soruları ve cevapları</a> · <a href="/videolar/yazili-hazirlik/">Videolu çözümler</a></p></nav>';
+  return `<nav class="tum-sinavlar" aria-labelledby="ts-baslik"><h2 id="ts-baslik">Bütün Hazırlık Sınavları</h2><div class="ts-izgara">${[5, 6, 7, 8].map(kart).join('')}</div>` +
+    '<p class="ts-alt"><a href="/yazili/">İngilizce Yazılıda Neler Çıkar?</a> <a href="/yazili/meb-hazirlik-1-donem-2/">MEB Hazırlık Soruları ve Cevapları</a> <a href="/videolar/yazili-hazirlik/">Videolu Çözümler</a></p></nav>';
 }
 {
   const f = path.join(KOK, 'index.html'), h = fs.readFileSync(f, 'utf8'), re = /(<!-- TUM-SINAVLAR:[^>]*-->)[\s\S]*?(<!-- \/TUM-SINAVLAR -->)/;

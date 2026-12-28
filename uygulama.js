@@ -14,7 +14,7 @@ const VIDEOLU_COZUM = {
 };
 const videoKutu = v => `<div class="video-kutu"><span class="vk-ikon" aria-hidden="true">🎬</span>
     <div class="vk-metin"><b>Bu sınavın videolu çözümü var (${v.dk} dk).</b><span>Önce kendin çöz, sonra izle: Eray Hoca her soruyu adım adım çözüyor.</span></div>
-    <a class="dugme video-dugme" href="${v.yol}">▶ Çözümü izle</a></div>`;
+    <a class="dugme video-dugme" href="${v.yol}"><span class="i" aria-hidden="true"><img src="/calisma/simge/televizyon.webp" alt="" width="24" height="24"></span>Çözümü İzle</a></div>`;
 // 📊 "Sonucumu gör"den sonra: videonun kendisi, soru soru atlama düğmeleriyle
 const YT_GOM = 'rel=0&hl=tr&cc_lang_pref=tr&cc_load_policy=0&iv_load_policy=3&playsinline=1&enablejsapi=1';
 // YouTube altyazısı kapalı başlasın (videoda yazılı altyazı zaten var): erayhocam.com/ingilizce/ingilizce.js ile aynı yöntem
@@ -37,7 +37,7 @@ function altyaziKapali(ifr) {
 }
 const sonucVideo = v => `<h2>🎬 Şimdi çözümü izle</h2>
     <p class="hz-not">Yanlış ya da emin olmadığın sorunun çözümüne atla:</p>
-    <div class="hz-video-atla">${v.s.map((t, i) => `<button class="dugme ikincil" data-t="${t}">${i + 1}. soru <small>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</small></button>`).join('')}</div>
+    <div class="hz-video-atla">${v.s.map((t, i) => `<button class="dugme ikincil" data-t="${t}">${i + 1}. Soru <small>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</small></button>`).join('')}</div>
     <div class="hz-video-cerceve"><iframe src="https://www.youtube-nocookie.com/embed/${v.yt}?${YT_GOM}" title="Videolu çözüm" loading="lazy"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
     <p class="hz-not"><a href="${v.yol}">Videonun sayfası: bölümler ve videonun metni →</a></p>`;
@@ -162,33 +162,33 @@ function sinavSayfasi(s) {
   Cevapla.yukle(s.kod);   // ✍️ ekranda cevaplama (cevapla.js)
   const sorular = s.sorular.map((q, i) => `<section class="soru-kart" id="s${i + 1}">
       <div class="akis">${Kagit.soruHtml(i + 1, q, puanlar[i], 'ogrenci')}</div>
-      <div class="kart-dugmeler"><button class="kontrol-dugme" data-i="${i}">✍️ Kontrol et</button>
-        <button class="cevap-dugme" data-i="${i}">✔ Cevabı göster</button><span class="hz-soru-ozet" aria-live="polite"></span></div>
+      <div class="kart-dugmeler"><button class="kontrol-dugme" data-i="${i}">✍️ Kontrol Et</button>
+        <button class="cevap-dugme" data-i="${i}">✔ Cevabı Göster</button><span class="hz-soru-ozet" aria-live="polite"></span></div>
       <div class="anahtar" hidden>${anahtarKutu(q)}</div></section>`).join('');
   const tr = typeof KAZANIM_TR === 'object' ? KAZANIM_TR : {};   // Türkçe karşılık: kazanim_tr.js
   const kaz = s.kazanimlar.map(k => `<tr><td class="n">${esc(k.kod)}</td><td>${esc(k.metin)}${tr[k.kod] ? `<span class="kaz-tr" lang="tr">${esc(tr[k.kod])}</span>` : ''}</td><td class="n">${k.adet} soru</td></tr>`).join('');
   kok.innerHTML = `<h1>Sınava Hazırlık Soruları</h1>
     <p class="alt-baslik"><b>${esc(dersAdi(s))}</b> · ${esc(s.donem)} · ${s.yazili === 2 ? '' : `Deneme ${s.deneme} · `}Senaryo ${s.senaryo} · ${s.sorular.length} soru · 100 puan</p>
     ${yaziliYol(s) ? yaziliTanit(yaziliYol(s) + '#senaryo-' + s.senaryo, 'Bu senaryoda neler çıkar?',
-      'Bu senaryonun kazanımları Türkçe açıklamalarıyla: hangi kazanımdan kaç soru gelecek, hangi konu anlatımı ve kâğıtla çalışmalısın.', 'Kazanımlara bak', 'kucuk') : ''}
+      'Bu senaryonun kazanımları Türkçe açıklamalarıyla: hangi kazanımdan kaç soru gelecek, hangi konu anlatımı ve kâğıtla çalışmalısın.', 'Kazanımlara Bak', 'kucuk') : ''}
     ${VIDEOLU_COZUM[s.kod] ? videoKutu(VIDEOLU_COZUM[s.kod]) : ''}
     <div class="arac-cubugu">
-      <button class="dugme" id="b-yazdir">🖨 Sınavı yazdır / PDF</button>
-      <button class="dugme" id="b-yazdir2" title="Yazı boyutunu gerekirse küçülterek sınavı en fazla 2 sayfaya sığdırır">🖨 2 sayfaya sığdır</button>
-      <button class="dugme ikincil" id="b-anahtar">📄 Cevap anahtarını yazdır</button>
-      <button class="dugme ikincil" id="b-hepsi">Tüm cevapları göster</button>
+      <button class="dugme d-mavi" id="b-yazdir"><span class="i" aria-hidden="true"><img src="/ortak/simge/yazdir.svg" alt="" width="24" height="24"></span>Sınavı Yazdır / PDF</button>
+      <button class="dugme d-mavi" id="b-yazdir2" title="Yazı boyutunu gerekirse küçülterek sınavı en fazla 2 sayfaya sığdırır"><span class="i" aria-hidden="true"><img src="/ortak/simge/yazdir.svg" alt="" width="24" height="24"></span>2 Sayfaya Sığdır</button>
+      <button class="dugme d-bronz" id="b-anahtar"><span class="i" aria-hidden="true"><img src="/teacher/ikon/cevap-anahtari.webp" alt="" width="24" height="24"></span>Cevap Anahtarını Yazdır</button>
+      <button class="dugme d-yesil" id="b-hepsi"><span class="i" aria-hidden="true">👀</span><span>Tüm Cevapları Göster</span></button>
     </div>
-    <details class="kazanim-kutu"><summary>Bu sınavın kazanımları</summary>
+    <details class="kazanim-kutu"><summary>Bu Sınavın Kazanımları</summary>
       <table>${kaz}</table></details>
-    <p class="hz-bilgi">✍️ <b>Cevaplarını kutulara yaz</b>, sonra her sorunun altındaki <b>Kontrol et</b>’e bas. En altta toplam puanını görebilirsin. İstersen sınavı yazdırıp kâğıtta da çözebilirsin.</p>
+    <p class="hz-bilgi">✍️ <b>Cevaplarını kutulara yaz</b>, sonra her sorunun altındaki <b>Kontrol Et</b>’e bas. En altta toplam puanını görebilirsin. İstersen sınavı yazdırıp kâğıtta da çözebilirsin.</p>
     ${sorular}
     <section class="hz-sonuc-kutu">
-      <div class="hz-sonuc-dugmeler"><button class="dugme" id="b-sonuc">📊 Sonucumu gör</button>
-        <button class="dugme ikincil" id="b-bastan">↺ Baştan çöz</button></div>
+      <div class="hz-sonuc-dugmeler"><button class="dugme" id="b-sonuc">📊 Sonucumu Gör</button>
+        <button class="dugme ikincil" id="b-bastan">↺ Baştan Çöz</button></div>
       <div id="hz-ozet" aria-live="polite" hidden></div>
       <div id="hz-video" class="hz-video" hidden></div>
       <p class="hz-dipnot">${benimSinif() ? (Cevapla.gider() ? 'Yazdığın cevaplar bu cihazda saklanır. Hangi soruyu doğru, hangisini yanlış yaptığını öğretmenin de görür; ilk cevapların sayılır.'
-        : 'Bu cihazda daha önce çözülmüş bir sınav var, sonucu öğretmenine gitmiyor. “Baştan çöz” deyip kendin çözersen öğretmenin sonucunu görür.') : 'Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.'}</p>
+        : 'Bu cihazda daha önce çözülmüş bir sınav var, sonucu öğretmenine gitmiyor. “Baştan Çöz” deyip kendin çözersen öğretmenin sonucunu görür.') : 'Cevapların yalnız bu cihazda saklanır; sayfayı kapatsan da kaybolmaz.'}</p>
     </section>`;
   document.getElementById('b-yazdir').onclick = () => yazdir(s, false);
   document.getElementById('b-yazdir2').onclick = () => yazdir(s, false, 2);
@@ -227,7 +227,7 @@ function sinavSayfasi(s) {
       : Kagit.soruHtml(i + 1, s.sorular[i], puanlar[i], 'ogrenci');
     Cevapla.kur(kart, s.sorular[i], i, ozetCiz);   // yeniden çizilen akışa kutular ve yazılan cevaplar geri gelir
     kart.querySelector('.anahtar').hidden = !ac;
-    kart.querySelector('.cevap-dugme').textContent = ac ? '✔ Cevabı gizle' : '✔ Cevabı göster';
+    kart.querySelector('.cevap-dugme').textContent = ac ? '✔ Cevabı Gizle' : '✔ Cevabı Göster';
     kart.classList.toggle('acik', ac);
   };
   kok.querySelectorAll('.soru-kart').forEach((k, i) => {
@@ -251,7 +251,7 @@ function sinavSayfasi(s) {
     const ac = hepsi.dataset.ac !== '1';
     kok.querySelectorAll('.soru-kart').forEach(k => ayarla(k, ac));
     hepsi.dataset.ac = ac ? '1' : '0';
-    hepsi.textContent = ac ? 'Tüm cevapları gizle' : 'Tüm cevapları göster';
+    hepsi.lastElementChild.textContent = ac ? 'Tüm Cevapları Gizle' : 'Tüm Cevapları Göster';
   };
 }
 
