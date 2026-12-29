@@ -21,7 +21,7 @@ const Cevapla = (() => {
   const ACIK = [[/\bcan'?t\b|\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'],
     [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/\b(it|he|she|that|there|what|where|who|here|how|when|this)'s\b/g, '$1 is']];
   function norm(t) {
-    let x = String(t || '').replace(/İ/g, 'i').toLowerCase().normalize('NFC').replace(/[’‘`´]/g, "'");
+    let x = String(t || '').replace(/[ıİ]/g, 'i').toLowerCase().normalize('NFC').replace(/[’‘`´]/g, "'");
     ACIK.forEach(([r, y]) => { x = x.replace(r, y); });
     return x.replace(/[.,!?;:"“”()\[\]…–—\-_/]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
